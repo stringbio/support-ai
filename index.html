@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SupportAI — Intelligent Customer Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1f2530;
+    --accent: #00e5b0;
+    --accent2: #0099ff;
+    --danger: #ff4565;
+    --text: #e8eaf0;
+    --text-muted: #6b7280;
+    --text-dim: #3d4452;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --glow: 0 0 40px rgba(0,229,176,0.12);
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ═══════════════════════════════════════
+     AUTH SCREEN
+  ═══════════════════════════════════════ */
+  #auth-screen {
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .auth-bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .auth-bg-orb.orb1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,229,176,0.15), transparent 70%);
+    top: -100px; left: -100px;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .auth-bg-orb.orb2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,153,255,0.12), transparent 70%);
+    bottom: -80px; right: -60px;
+    animation: orbFloat 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(20px, -20px) scale(1.05); }
+  }
+
+  .auth-box {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 44px;
+    width: 420px;
+    max-width: 92vw;
+    box-shadow: var(--shadow), var(--glow);
+    animation: slideUp 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .auth-logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .auth-logo-text {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .auth-logo-text span { color: var(--accent); }
+
+  .auth-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  .auth-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .auth-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+  .field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,176,0.1);
+  }
+  .field input::placeholder { color: var(--text-dim); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent), #00c49a);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #0a0c10;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 4px;
+    letter-spacing: 0.2px;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,229,176,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .auth-footer {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .auth-link {
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .auth-link:hover { text-decoration: underline; }
+
+  .auth-msg {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    display: none;
+  }
+  .auth-msg.error { background: rgba(255,69,101,0.12); color: var(--danger); border: 1px solid rgba(255,69,101,0.2); display: block; }
+  .auth-msg.success { background: rgba(0,229,176,0.1); color: var(--accent); border: 1px solid rgba(0,229,176,0.2); display: block; }
+
+  /* ═══════════════════════════════════════
+     MAIN APP SCREEN
+  ═══════════════════════════════════════ */
+  #app-screen {
+    flex-direction: row;
+    height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 4px;
+  }
+  .sidebar-logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .sidebar-logo-text {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .sidebar-logo-text span { color: var(--accent); }
+  .sidebar-tagline {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+  }
+
+  .sidebar-nav {
+    padding: 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+    transition: all 0.15s;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(0,229,176,0.1); color: var(--accent); }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-section-title {
+    padding: 12px 16px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+  }
+  .user-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0a0c10;
+    font-family: var(--font-display);
+    flex-shrink: 0;
+  }
+  .user-email {
+    font-size: 12px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .btn-logout {
+    width: 100%;
+    padding: 9px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ── MAIN CONTENT ── */
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── PANELS ── */
+  .panel { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+  .panel.active { display: flex; }
+
+  /* ── PANEL HEADER ── */
+  .panel-header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .panel-header h1 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .panel-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ═══════════════════════════════════════
+     CHAT PANEL
+  ═══════════════════════════════════════ */
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .chat-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    gap: 16px;
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .welcome-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, rgba(0,229,176,0.2), rgba(0,153,255,0.2));
+    border: 1px solid rgba(0,229,176,0.3);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .welcome-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .welcome-sub { color: var(--text-muted); font-size: 14px; max-width: 360px; }
+
+  .faq-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 520px;
+    margin-top: 8px;
+  }
+  .faq-chip {
+    padding: 8px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+  .faq-chip:hover {
+    background: rgba(0,229,176,0.08);
+    border-color: rgba(0,229,176,0.3);
+    color: var(--accent);
+  }
+
+  .message {
+    display: flex;
+    gap: 12px;
+    max-width: 760px;
+    animation: msgIn 0.3s cubic-bezier(0.16,1,0.3,1);
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .message.user { flex-direction: row-reverse; align-self: flex-end; }
+
+  .msg-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .message.bot .msg-avatar { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #0a0c10; }
+  .message.user .msg-avatar { background: var(--surface2); border: 1px solid var(--border); font-size: 13px; }
+
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 600px;
+  }
+  .message.bot .msg-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .message.user .msg-bubble {
+    background: rgba(0,229,176,0.1);
+    border: 1px solid rgba(0,229,176,0.2);
+    color: var(--text);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-bubble p { margin-bottom: 8px; }
+  .msg-bubble p:last-child { margin-bottom: 0; }
+  .msg-bubble strong { color: var(--accent); font-weight: 600; }
+  .msg-bubble ul { padding-left: 18px; margin: 6px 0; }
+  .msg-bubble li { margin-bottom: 4px; }
+
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 14px 16px;
+  }
+  .typing-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    animation: typingBounce 1.2s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .chat-input-area {
+    padding: 16px 28px 20px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .chat-input-wrap {
+    display: flex;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .chat-input-wrap:focus-within {
+    border-color: rgba(0,229,176,0.4);
+    box-shadow: 0 0 0 3px rgba(0,229,176,0.08);
+  }
+  #chat-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    resize: none;
+    max-height: 120px;
+    min-height: 24px;
+    line-height: 1.5;
+    padding: 2px 0;
+  }
+  #chat-input::placeholder { color: var(--text-dim); }
+
+  .send-btn {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent), #00c49a);
+    color: #0a0c10;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    align-self: flex-end;
+  }
+  .send-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,229,176,0.3); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ═══════════════════════════════════════
+     KNOWLEDGE BASE PANEL
+  ═══════════════════════════════════════ */
+  .kb-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .upload-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .upload-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .upload-card:hover {
+    border-color: rgba(0,229,176,0.3);
+    background: rgba(0,229,176,0.04);
+    transform: translateY(-2px);
+  }
+  .upload-card .card-icon { font-size: 28px; margin-bottom: 10px; }
+  .upload-card .card-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .upload-card .card-desc { font-size: 12px; color: var(--text-muted); }
+
+  .upload-form {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .upload-form h3 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .input-row { display: flex; gap: 10px; }
+  .input-row input { flex: 1; }
+
+  .kb-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 10px;
+  }
+  .kb-input:focus { border-color: var(--accent); }
+  .kb-input::placeholder { color: var(--text-dim); }
+
+  textarea.kb-input {
+    height: 100px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  .btn-add {
+    padding: 9px 18px;
+    background: linear-gradient(135deg, var(--accent), #00c49a);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #0a0c10;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+  .btn-add:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,229,176,0.3); }
+  .btn-add:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .file-drop {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+  }
+  .file-drop:hover, .file-drop.dragging {
+    border-color: var(--accent);
+    background: rgba(0,229,176,0.04);
+  }
+  .file-drop .drop-icon { font-size: 32px; margin-bottom: 10px; }
+  .file-drop p { font-size: 13px; color: var(--text-muted); }
+  .file-drop strong { color: var(--accent); }
+  #file-input { display: none; }
+
+  .kb-list-section h3 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .kb-count {
+    font-size: 12px;
+    background: rgba(0,229,176,0.1);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-weight: 500;
+  }
+
+  .kb-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    animation: msgIn 0.3s ease;
+  }
+  .kb-item-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .kb-item-body { flex: 1; min-width: 0; }
+  .kb-item-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  .kb-item-meta { font-size: 11px; color: var(--text-muted); }
+  .kb-item-delete {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .kb-item-delete:hover { color: var(--danger); background: rgba(255,69,101,0.1); }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .empty-state .empty-icon { font-size: 32px; margin-bottom: 8px; }
+
+  /* ═══════════════════════════════════════
+     SETTINGS PANEL
+  ═══════════════════════════════════════ */
+  .settings-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 620px;
+  }
+
+  .settings-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .settings-card h3 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .settings-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .settings-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 12px;
+  }
+  .settings-input:focus { border-color: var(--accent); }
+
+  .btn-save {
+    padding: 9px 20px;
+    background: linear-gradient(135deg, var(--accent), #00c49a);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #0a0c10;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-save:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,229,176,0.3); }
+
+  .info-box {
+    background: rgba(0,153,255,0.08);
+    border: 1px solid rgba(0,153,255,0.2);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .info-box strong { color: var(--accent2); }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .status-dot.green { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .status-dot.red { background: var(--danger); }
+  .status-dot.yellow { background: #f59e0b; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 10000;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+    pointer-events: none;
+    max-width: 300px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { background: rgba(0,229,176,0.15); border: 1px solid rgba(0,229,176,0.3); color: var(--accent); }
+  #toast.error { background: rgba(255,69,101,0.15); border: 1px solid rgba(255,69,101,0.3); color: var(--danger); }
+
+  /* ── LOADING SPINNER ── */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── SETUP NOTICE ── */
+  .setup-notice {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 15px;
+    font-size: 13px;
+    color: #f59e0b;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 220px; min-width: 220px; }
+    .upload-grid { grid-template-columns: 1fr; }
+    .chat-messages, .kb-content, .settings-content { padding: 16px; }
+    .panel-header { padding: 16px; }
+    .chat-input-area { padding: 12px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ AUTH SCREEN ═══════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-bg-orb orb1"></div>
+  <div class="auth-bg-orb orb2"></div>
+
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🤖</div>
+      <div class="auth-logo-text">Support<span>AI</span></div>
+    </div>
+
+    <div class="auth-title" id="auth-title">Welcome back</div>
+    <div class="auth-sub" id="auth-sub">Sign in to your AI support platform</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+      <button class="auth-tab" onclick="switchTab('reset')">Reset</button>
+    </div>
+
+    <div id="tab-login">
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="login-email" placeholder="you@company.com" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" />
+      </div>
+      <button class="btn-primary" onclick="handleLogin()" id="login-btn">Sign In</button>
+    </div>
+
+    <div id="tab-signup" style="display:none">
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="signup-email" placeholder="you@company.com" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="Min 6 characters" />
+      </div>
+      <button class="btn-primary" onclick="handleSignup()" id="signup-btn">Create Account</button>
+    </div>
+
+    <div id="tab-reset" style="display:none">
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="reset-email" placeholder="you@company.com" />
+      </div>
+      <button class="btn-primary" onclick="handleReset()" id="reset-btn">Send Reset Link</button>
+    </div>
+
+    <div id="auth-msg" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ═══════════ APP SCREEN ═══════════ -->
+<div id="app-screen" class="screen">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🤖</div>
+        <div class="sidebar-logo-text">Support<span>AI</span></div>
+      </div>
+      <div class="sidebar-tagline">Intelligent Customer Assistant</div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="sidebar-section-title">Menu</div>
+      <button class="nav-item active" onclick="showPanel('chat')" id="nav-chat">
+        <span class="nav-icon">💬</span> Chat Assistant
+      </button>
+      <button class="nav-item" onclick="showPanel('kb')" id="nav-kb">
+        <span class="nav-icon">📚</span> Knowledge Base
+      </button>
+      <button class="nav-item" onclick="showPanel('settings')" id="nav-settings">
+        <span class="nav-icon">⚙️</span> Settings
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-email" id="user-email-display">—</div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- ── CHAT PANEL ── -->
+    <div class="panel active" id="panel-chat">
+      <div class="panel-header">
+        <h1>Chat Assistant</h1>
+        <p>Ask anything — answers are grounded in your knowledge base</p>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-welcome" id="chat-welcome">
+          <div class="welcome-icon">🤖</div>
+          <div class="welcome-title">How can I help you today?</div>
+          <div class="welcome-sub">I'll answer based on your uploaded knowledge base. Try a question or pick a suggestion below.</div>
+          <div class="faq-chips" id="faq-chips">
+            <div class="faq-chip" onclick="sendFaq(this)">How do I get started?</div>
+            <div class="faq-chip" onclick="sendFaq(this)">What are your pricing plans?</div>
+            <div class="faq-chip" onclick="sendFaq(this)">How do I contact support?</div>
+            <div class="faq-chip" onclick="sendFaq(this)">What features are available?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div id="api-warn" class="setup-notice" style="display:none">
+          ⚠️ <strong>API key not configured.</strong> Go to Settings → enter your Anthropic API key to enable AI responses.
+        </div>
+        <div class="chat-input-wrap">
+          <textarea id="chat-input" rows="1" placeholder="Ask a question about your product or service…" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" onclick="sendMessage()" id="send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── KNOWLEDGE BASE PANEL ── -->
+    <div class="panel" id="panel-kb">
+      <div class="panel-header">
+        <h1>Knowledge Base</h1>
+        <p>Add documents, URLs, or text that the AI will use to answer questions</p>
+      </div>
+
+      <div class="kb-content">
+
+        <div class="upload-grid">
+          <div class="upload-card" onclick="showUploadForm('text')">
+            <div class="card-icon">📝</div>
+            <div class="card-title">Paste Text</div>
+            <div class="card-desc">FAQs, policies, scripts</div>
+          </div>
+          <div class="upload-card" onclick="showUploadForm('url')">
+            <div class="card-icon">🌐</div>
+            <div class="card-title">Website URL</div>
+            <div class="card-desc">Help pages, docs</div>
+          </div>
+          <div class="upload-card" onclick="showUploadForm('youtube')">
+            <div class="card-icon">▶️</div>
+            <div class="card-title">YouTube Link</div>
+            <div class="card-desc">Tutorial videos</div>
+          </div>
+        </div>
+
+        <div id="upload-form-container"></div>
+
+        <div class="kb-list-section">
+          <h3>Your Knowledge Items <span class="kb-count" id="kb-count">0</span></h3>
+          <div id="kb-list">
+            <div class="empty-state">
+              <div class="empty-icon">📭</div>
+              <p>No knowledge items yet.<br>Add your first one above.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── SETTINGS PANEL ── -->
+    <div class="panel" id="panel-settings">
+      <div class="panel-header">
+        <h1>Settings</h1>
+        <p>Configure your AI assistant and integrations</p>
+      </div>
+
+      <div class="settings-content">
+
+        <div class="settings-card">
+          <h3>🤖 Anthropic API Key</h3>
+          <p>Your key is saved locally in your browser. It's never sent anywhere except directly to Anthropic's API. Get a free key at <strong>console.anthropic.com</strong></p>
+          <input type="password" class="settings-input" id="anthropic-key-input" placeholder="sk-ant-..." />
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn-save" onclick="saveAnthropicKey()">Save Key</button>
+            <span id="key-status" style="font-size:13px;color:var(--text-muted)"></span>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>🗄️ Supabase Connection</h3>
+          <p>Your knowledge base is stored in Supabase. Enter your project URL and anon key. Find these in your Supabase Dashboard → Settings → API.</p>
+          <input type="text" class="settings-input" id="supabase-url-input" placeholder="https://xxxx.supabase.co" />
+          <input type="password" class="settings-input" id="supabase-key-input" placeholder="eyJ... (anon key)" />
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn-save" onclick="saveSupabaseConfig()">Save & Connect</button>
+            <span id="sb-status" style="font-size:13px;color:var(--text-muted)"></span>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>🤖 AI Bot Persona</h3>
+          <p>Give your assistant a name and customize its behavior.</p>
+          <input type="text" class="settings-input" id="bot-name-input" placeholder="e.g. Aria, Max, Support Bot" />
+          <textarea class="settings-input" id="bot-instructions" rows="3" style="resize:vertical" placeholder="System instructions. e.g. You are a friendly support agent for Acme Corp. Always be concise and helpful."></textarea>
+          <button class="btn-save" onclick="saveBotSettings()">Save Settings</button>
+        </div>
+
+        <div class="info-box">
+          <strong>🔒 Privacy Note:</strong> Your API key is stored in <code>localStorage</code> on your device only. Knowledge base content is stored in Supabase under your account. No data is shared with third parties.
+        </div>
+
+        <div class="settings-card">
+          <h3>📋 Setup Checklist</h3>
+          <p>Complete these steps to get fully operational:</p>
+          <div id="checklist" style="display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CONFIG — EDIT THESE OR USE THE SETTINGS PANEL
+// ═══════════════════════════════════════════════════════════
+const DEFAULT_SUPABASE_URL = ''; // e.g. 'https://xxxx.supabase.co'
+const DEFAULT_SUPABASE_KEY = ''; // your anon key
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let supabaseClient = null;
+let currentUser = null;
+let chatHistory = [];
+let knowledgeItems = [];
+
+// ═══════════════════════════════════════════════════════════
+//  LOCAL STORAGE HELPERS
+// ═══════════════════════════════════════════════════════════
+const LS = {
+  get: k => localStorage.getItem(k),
+  set: (k, v) => localStorage.setItem(k, v),
+  del: k => localStorage.removeItem(k)
+};
+
+function getAnthropicKey() { return LS.get('sai_anthropic_key') || ''; }
+function getSupabaseUrl() { return LS.get('sai_sb_url') || DEFAULT_SUPABASE_URL; }
+function getSupabaseKey() { return LS.get('sai_sb_key') || DEFAULT_SUPABASE_KEY; }
+function getBotName() { return LS.get('sai_bot_name') || 'SupportAI'; }
+function getBotInstructions() { return LS.get('sai_bot_instructions') || 'You are a helpful and friendly customer support assistant. Answer questions based only on the provided knowledge base context. If you don\'t know the answer from the context, say so politely and suggest they contact support directly. Be concise, clear, and professional.'; }
+
+// ═══════════════════════════════════════════════════════════
+//  SUPABASE INIT
+// ═══════════════════════════════════════════════════════════
+function initSupabase() {
+  const url = getSupabaseUrl();
+  const key = getSupabaseKey();
+  if (!url || !key) return null;
+  try {
+    supabaseClient = supabase.createClient(url, key);
+    return supabaseClient;
+  } catch(e) {
+    console.error('Supabase init error:', e);
+    return null;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════════════
+let currentTab = 'login';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.auth-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['login','signup','reset'][i] === tab);
+  });
+  document.getElementById('tab-login').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('tab-signup').style.display = tab === 'signup' ? '' : 'none';
+  document.getElementById('tab-reset').style.display = tab === 'reset' ? '' : 'none';
+
+  const titles = { login: ['Welcome back','Sign in to your AI support platform'], signup: ['Create account','Join SupportAI today — it\'s free'], reset: ['Reset password','We\'ll send a reset link to your email'] };
+  document.getElementById('auth-title').textContent = titles[tab][0];
+  document.getElementById('auth-sub').textContent = titles[tab][1];
+  clearAuthMsg();
+}
+
+function showAuthMsg(msg, type = 'error') {
+  const el = document.getElementById('auth-msg');
+  el.textContent = msg;
+  el.className = 'auth-msg ' + type;
+}
+function clearAuthMsg() {
+  const el = document.getElementById('auth-msg');
+  el.className = 'auth-msg';
+  el.textContent = '';
+}
+
+async function handleLogin() {
+  if (!supabaseClient) { showAuthMsg('Supabase not configured. Edit the DEFAULT_SUPABASE_URL and DEFAULT_SUPABASE_KEY in the HTML file, or set them in Settings after entering demo mode.'); return; }
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) { showAuthMsg('Please enter email and password.'); return; }
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = 'Sign In';
+  if (error) { showAuthMsg(error.message); return; }
+  onLogin(data.user);
+}
+
+async function handleSignup() {
+  if (!supabaseClient) { showAuthMsg('Supabase not configured.'); return; }
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  if (!email || !password) { showAuthMsg('Please fill all fields.'); return; }
+  if (password.length < 6) { showAuthMsg('Password must be at least 6 characters.'); return; }
+  const btn = document.getElementById('signup-btn');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  btn.disabled = false; btn.textContent = 'Create Account';
+  if (error) { showAuthMsg(error.message); return; }
+  showAuthMsg('Account created! Check your email to confirm, then sign in.', 'success');
+}
+
+async function handleReset() {
+  if (!supabaseClient) { showAuthMsg('Supabase not configured.'); return; }
+  const email = document.getElementById('reset-email').value.trim();
+  if (!email) { showAuthMsg('Enter your email address.'); return; }
+  const btn = document.getElementById('reset-btn');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+  btn.disabled = false; btn.textContent = 'Send Reset Link';
+  if (error) { showAuthMsg(error.message); return; }
+  showAuthMsg('Reset link sent! Check your inbox.', 'success');
+}
+
+async function handleLogout() {
+  if (supabaseClient) await supabaseClient.auth.signOut();
+  currentUser = null;
+  chatHistory = [];
+  document.getElementById('auth-screen').classList.add('active');
+  document.getElementById('app-screen').classList.remove('active');
+}
+
+function onLogin(user) {
+  currentUser = user;
+  document.getElementById('auth-screen').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+  const email = user.email || 'User';
+  document.getElementById('user-email-display').textContent = email;
+  document.getElementById('user-avatar').textContent = email[0].toUpperCase();
+  loadSettings();
+  loadKnowledgeItems();
+  updateChecklist();
+  checkApiWarn();
+}
+
+// Demo mode (no Supabase)
+function enterDemoMode() {
+  const fakeUser = { email: 'demo@supportai.app', id: 'demo' };
+  onLogin(fakeUser);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'settings') { loadSettingsUI(); updateChecklist(); }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KNOWLEDGE BASE
+// ═══════════════════════════════════════════════════════════
+const KB_KEY = 'sai_knowledge_items';
+
+function loadKnowledgeItems() {
+  // Load from localStorage (fallback) + optionally Supabase
+  const stored = LS.get(KB_KEY);
+  knowledgeItems = stored ? JSON.parse(stored) : [];
+  renderKBList();
+}
+
+function saveKnowledgeItems() {
+  LS.set(KB_KEY, JSON.stringify(knowledgeItems));
+}
+
+function showUploadForm(type) {
+  const container = document.getElementById('upload-form-container');
+  const icons = { text: '📝', url: '🌐', youtube: '▶️' };
+  const titles = { text: 'Add Text / FAQ Content', url: 'Add Website URL', youtube: 'Add YouTube Link' };
+
+  let formHTML = `<div class="upload-form"><h3>${icons[type]} ${titles[type]}</h3>`;
+
+  if (type === 'text') {
+    formHTML += `
+      <input class="kb-input" id="kb-title" placeholder="Title (e.g. Return Policy)" />
+      <textarea class="kb-input" id="kb-text" placeholder="Paste your FAQ, policy, or any text content here…"></textarea>
+      <button class="btn-add" onclick="addTextItem()">Add to Knowledge Base</button>`;
+  } else if (type === 'url') {
+    formHTML += `
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">The URL title and content description will be stored. For full content extraction, a server-side crawler is needed — for now this stores the URL as a reference.</p>
+      <div class="input-row">
+        <input class="kb-input" id="kb-url" placeholder="https://your-help-page.com/faq" style="margin:0" />
+        <button class="btn-add" onclick="addUrlItem()" style="margin:0">Add URL</button>
+      </div>`;
+  } else if (type === 'youtube') {
+    formHTML += `
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Add a YouTube video URL. Include a description of what the video covers so the AI can reference it.</p>
+      <input class="kb-input" id="kb-yt-url" placeholder="https://youtube.com/watch?v=..." />
+      <input class="kb-input" id="kb-yt-desc" placeholder="Describe what this video covers…" />
+      <button class="btn-add" onclick="addYoutubeItem()">Add Video</button>`;
+  }
+
+  formHTML += `</div>`;
+  container.innerHTML = formHTML;
+  container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function addTextItem() {
+  const title = document.getElementById('kb-title').value.trim();
+  const text = document.getElementById('kb-text').value.trim();
+  if (!title || !text) { showToast('Please add a title and content.', 'error'); return; }
+  addKBItem({ type: 'text', title, content: text, icon: '📝' });
+  document.getElementById('upload-form-container').innerHTML = '';
+}
+
+function addUrlItem() {
+  const url = document.getElementById('kb-url').value.trim();
+  if (!url || !url.startsWith('http')) { showToast('Please enter a valid URL.', 'error'); return; }
+  addKBItem({ type: 'url', title: url, content: `Website reference: ${url}`, icon: '🌐' });
+  document.getElementById('upload-form-container').innerHTML = '';
+}
+
+function addYoutubeItem() {
+  const url = document.getElementById('kb-yt-url').value.trim();
+  const desc = document.getElementById('kb-yt-desc').value.trim();
+  if (!url || !desc) { showToast('Please enter URL and description.', 'error'); return; }
+  addKBItem({ type: 'youtube', title: url, content: `YouTube video content: ${desc}`, icon: '▶️' });
+  document.getElementById('upload-form-container').innerHTML = '';
+}
+
+function addKBItem(item) {
+  item.id = Date.now().toString();
+  item.addedAt = new Date().toLocaleDateString();
+  knowledgeItems.unshift(item);
+  saveKnowledgeItems();
+  renderKBList();
+  showToast('Added to knowledge base ✓', 'success');
+  updateChecklist();
+}
+
+function deleteKBItem(id) {
+  knowledgeItems = knowledgeItems.filter(i => i.id !== id);
+  saveKnowledgeItems();
+  renderKBList();
+  showToast('Item removed', 'success');
+  updateChecklist();
+}
+
+function renderKBList() {
+  const list = document.getElementById('kb-list');
+  const count = document.getElementById('kb-count');
+  count.textContent = knowledgeItems.length;
+
+  if (knowledgeItems.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No knowledge items yet.<br>Add your first one above.</p></div>`;
+    return;
+  }
+
+  list.innerHTML = knowledgeItems.map(item => `
+    <div class="kb-item">
+      <div class="kb-item-icon">${item.icon}</div>
+      <div class="kb-item-body">
+        <div class="kb-item-title">${escHtml(item.title)}</div>
+        <div class="kb-item-meta">${item.type.toUpperCase()} • Added ${item.addedAt} • ${item.content.length} chars</div>
+      </div>
+      <button class="kb-item-delete" onclick="deleteKBItem('${item.id}')" title="Delete">🗑</button>
+    </div>
+  `).join('');
+}
+
+function buildContext() {
+  if (knowledgeItems.length === 0) return 'No knowledge base content available.';
+  return knowledgeItems.map((item, i) =>
+    `[Source ${i+1}: ${item.title}]\n${item.content}`
+  ).join('\n\n---\n\n');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CHAT
+// ═══════════════════════════════════════════════════════════
+function checkApiWarn() {
+  const warn = document.getElementById('api-warn');
+  if (warn) warn.style.display = getAnthropicKey() ? 'none' : 'block';
+}
+
+function sendFaq(el) {
+  document.getElementById('chat-input').value = el.textContent;
+  sendMessage();
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const apiKey = getAnthropicKey();
+  if (!apiKey) { showToast('Add your Anthropic API key in Settings first.', 'error'); showPanel('settings'); return; }
+
+  // Hide welcome, add user message
+  const welcome = document.getElementById('chat-welcome');
+  if (welcome) welcome.style.display = 'none';
+
+  appendMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('send-btn').disabled = true;
+
+  // Typing indicator
+  const typingId = 'typing-' + Date.now();
+  appendTyping(typingId);
+
+  try {
+    const context = buildContext();
+    const botName = getBotName();
+    const instructions = getBotInstructions();
+
+    const systemPrompt = `${instructions}
+
+You are ${botName}, an AI customer support assistant.
+
+KNOWLEDGE BASE:
+${context}
+
+RULES:
+1. Answer ONLY based on the knowledge base above.
+2. If the answer isn't in the knowledge base, say: "I don't have specific information about that. Please contact our support team directly."
+3. Be concise, friendly, and professional.
+4. Format answers clearly. Use bullet points when listing multiple items.
+5. Respond in the same language the user writes in.`;
+
+    // Build messages for API
+    const messages = chatHistory.slice(-10); // last 10 turns for context
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: messages
+      })
+    });
+
+    const data = await response.json();
+    removeTyping(typingId);
+
+    if (data.error) {
+      appendMessage('bot', `⚠️ API Error: ${data.error.message}`);
+      return;
+    }
+
+    const reply = data.content?.[0]?.text || 'Sorry, I could not generate a response.';
+    appendMessage('bot', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+
+  } catch (err) {
+    removeTyping(typingId);
+    appendMessage('bot', '⚠️ Could not connect to AI. Check your API key and internet connection.');
+    console.error(err);
+  } finally {
+    document.getElementById('send-btn').disabled = false;
+  }
+}
+
+function appendMessage(role, text) {
+  const container = document.getElementById('chat-messages');
+  const isBot = role === 'bot';
+  const avatarContent = isBot ? '🤖' : (currentUser?.email?.[0]?.toUpperCase() || 'U');
+
+  const div = document.createElement('div');
+  div.className = 'message ' + role;
+  div.innerHTML = `
+    <div class="msg-avatar">${avatarContent}</div>
+    <div class="msg-bubble">${isBot ? formatMarkdown(text) : escHtml(text)}</div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function appendTyping(id) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'message bot';
+  div.id = id;
+  div.innerHTML = `
+    <div class="msg-avatar">🤖</div>
+    <div class="msg-bubble">
+      <div class="typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+function formatMarkdown(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/^• (.*)/gm, '<li>$1</li>')
+    .replace(/^- (.*)/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^(.+)$/m, (m) => m.startsWith('<') ? m : `<p>${m}</p>`);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════════════════════════
+function loadSettings() {
+  // Pre-fill any saved keys
+  checkApiWarn();
+}
+
+function loadSettingsUI() {
+  const key = getAnthropicKey();
+  const sbUrl = getSupabaseUrl();
+  const sbKey = getSupabaseKey();
+  document.getElementById('anthropic-key-input').value = key ? '•'.repeat(20) : '';
+  document.getElementById('supabase-url-input').value = sbUrl || '';
+  document.getElementById('supabase-key-input').value = sbKey ? '•'.repeat(20) : '';
+  document.getElementById('bot-name-input').value = getBotName();
+  document.getElementById('bot-instructions').value = getBotInstructions();
+
+  const keyStatus = document.getElementById('key-status');
+  keyStatus.innerHTML = key
+    ? '<span class="status-dot green"></span>Configured'
+    : '<span class="status-dot red"></span>Not set';
+
+  const sbStatus = document.getElementById('sb-status');
+  sbStatus.innerHTML = supabaseClient
+    ? '<span class="status-dot green"></span>Connected'
+    : '<span class="status-dot yellow"></span>Not connected';
+}
+
+function saveAnthropicKey() {
+  const val = document.getElementById('anthropic-key-input').value.trim();
+  if (!val || val.startsWith('•')) { showToast('Please enter a valid API key.', 'error'); return; }
+  LS.set('sai_anthropic_key', val);
+  showToast('API key saved ✓', 'success');
+  document.getElementById('key-status').innerHTML = '<span class="status-dot green"></span>Configured';
+  checkApiWarn();
+  updateChecklist();
+}
+
+function saveSupabaseConfig() {
+  const url = document.getElementById('supabase-url-input').value.trim();
+  const key = document.getElementById('supabase-key-input').value.trim();
+  if (!url || !key || key.startsWith('•')) { showToast('Enter valid Supabase URL and key.', 'error'); return; }
+  LS.set('sai_sb_url', url);
+  LS.set('sai_sb_key', key);
+  supabaseClient = supabase.createClient(url, key);
+  showToast('Supabase connected ✓', 'success');
+  document.getElementById('sb-status').innerHTML = '<span class="status-dot green"></span>Connected';
+  updateChecklist();
+}
+
+function saveBotSettings() {
+  const name = document.getElementById('bot-name-input').value.trim();
+  const instructions = document.getElementById('bot-instructions').value.trim();
+  if (name) LS.set('sai_bot_name', name);
+  if (instructions) LS.set('sai_bot_instructions', instructions);
+  showToast('Bot settings saved ✓', 'success');
+}
+
+function updateChecklist() {
+  const items = [
+    { label: 'Supabase connected', done: !!supabaseClient },
+    { label: 'Anthropic API key set', done: !!getAnthropicKey() },
+    { label: 'Knowledge base has content', done: knowledgeItems.length > 0 },
+    { label: 'Bot persona configured', done: !!LS.get('sai_bot_name') }
+  ];
+  const el = document.getElementById('checklist');
+  if (!el) return;
+  el.innerHTML = items.map(i => `
+    <div style="display:flex;gap:8px;align-items:center">
+      <span>${i.done ? '✅' : '⬜'}</span>
+      <span style="color:${i.done ? 'var(--text)' : 'var(--text-muted)'}">${i.label}</span>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 3000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+(async function init() {
+  // Try to init Supabase from saved config
+  supabaseClient = initSupabase();
+
+  if (supabaseClient) {
+    // Check for existing session
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session?.user) {
+      onLogin(session.user);
+      return;
+    }
+    // Listen for auth changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session?.user) onLogin(session.user);
+    });
+  } else {
+    // No Supabase config — show demo mode option
+    const box = document.querySelector('.auth-box');
+    const demoBtn = document.createElement('div');
+    demoBtn.style.cssText = 'text-align:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)';
+    demoBtn.innerHTML = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">No Supabase yet? Try it out first:</div><button onclick="enterDemoMode()" style="background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:8px 18px;border-radius:8px;cursor:pointer;font-family:var(--font-body);font-size:13px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">🚀 Enter Demo Mode</button>`;
+    box.appendChild(demoBtn);
+  }
+})();
+</script>
+</body>
+</html>

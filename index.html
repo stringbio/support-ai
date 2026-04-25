@@ -279,10 +279,16 @@ textarea.kb-input{height:90px;resize:vertical;line-height:1.6}
           <div class="settings-row"><button class="btn-save" onclick="saveGroqKey()">Save Key</button><span id="key-status" style="font-size:13px;color:var(--text-muted)"></span></div>
         </div>
         <div class="settings-card">
+          <h3>&#9889; Model Selection</h3>
+          <p>Choose a model based on your needs. <strong style="color:var(--success)">Llama 3.1 8B Instant</strong> is recommended &mdash; it has 2.5x more free TPM and is very fast.</p>
+          <div id="model-selector" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
+          <button class="btn-save" onclick="saveModel()">Save Model</button>
+        </div>
+        <div class="settings-card">
           <h3>&#128202; Free Usage Limits (Groq)</h3>
-          <p>Groq free tier &mdash; very generous. Llama 3.3 70B at blazing speed.</p>
+          <p>Limits per model on the free tier &mdash; higher TPM = less rate limiting.</p>
           <div class="limit-grid">
-            <div class="limit-card"><div class="limit-val">30</div><div class="limit-label">Requests / min</div></div>
+            <div class="limit-card"><div class="limit-val">30K</div><div class="limit-label">TPM (8B models)</div></div>
             <div class="limit-card"><div class="limit-val">14,400</div><div class="limit-label">Requests / day</div></div>
             <div class="limit-card"><div class="limit-val">$0</div><div class="limit-label">Cost</div></div>
           </div>
@@ -303,9 +309,16 @@ textarea.kb-input{height:90px;resize:vertical;line-height:1.6}
 <div id="toast"></div>
 
 <script>
-const GROQ_MODEL='llama-3.3-70b-versatile';
 const GROQ_API='https://api.groq.com/openai/v1/chat/completions';
 const PROXIES=[u=>`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,u=>`https://corsproxy.io/?${encodeURIComponent(u)}`];
+// Models with their free-tier TPM limits
+const GROQ_MODELS=[
+  {id:'llama-3.1-8b-instant',   label:'Llama 3.1 8B Instant',  tpm:'30,000 TPM — recommended'},
+  {id:'llama3-8b-8192',         label:'Llama 3 8B',             tpm:'30,000 TPM'},
+  {id:'gemma2-9b-it',           label:'Gemma 2 9B',             tpm:'15,000 TPM'},
+  {id:'llama-3.3-70b-versatile',label:'Llama 3.3 70B',         tpm:'12,000 TPM — hits limit fast'},
+];
+const getModel=()=>LS.get('sai_groq_model')||'llama-3.1-8b-instant';
 let isDemoMode=false,chatHistory=[],knowledgeItems=[];
 const LS={get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v)};
 const getKey=()=>LS.get('sai_groq_key')||'';
@@ -318,7 +331,7 @@ function handleKeyLogin(){const val=document.getElementById('auth-api-key').valu
 async function testGroqKey(key){try{const r=await fetch(GROQ_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:GROQ_MODEL,messages:[{role:'user',content:'Hi'}],max_tokens:5})});const d=await r.json();return!!(d.choices&&d.choices.length);}catch{return false;}}
 function enterDemoMode(){isDemoMode=true;onLogin();}
 function handleLogout(){isDemoMode=false;chatHistory=[];document.getElementById('app-screen').classList.remove('active');document.getElementById('auth-screen').classList.add('active');}
-function onLogin(){document.getElementById('auth-screen').classList.remove('active');document.getElementById('app-screen').classList.add('active');document.getElementById('user-name-display').textContent=isDemoMode?'Demo Mode':'Groq User';document.getElementById('user-badge').textContent=isDemoMode?'No AI (demo)':'Llama 3.3 70B \u2713';document.getElementById('user-avatar').textContent=isDemoMode?'D':'G';loadKB();checkWarn();updateChecklist();}
+function onLogin(){document.getElementById('auth-screen').classList.remove('active');document.getElementById('app-screen').classList.add('active');document.getElementById('user-name-display').textContent=isDemoMode?'Demo Mode':'Groq User';const _m=GROQ_MODELS.find(x=>x.id===getModel());document.getElementById('user-badge').textContent=isDemoMode?'No AI (demo)':(_m?_m.label:'Llama 3.1 8B')+'\u2713';document.getElementById('user-avatar').textContent=isDemoMode?'D':'G';loadKB();checkWarn();updateChecklist();}
 function showErr(m){const e=document.getElementById('auth-err');e.textContent=m;e.style.display='block';}
 function showPanel(n){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));document.getElementById('panel-'+n).classList.add('active');document.getElementById('nav-'+n).classList.add('active');if(n==='settings')loadSettingsUI();}
 
@@ -400,7 +413,23 @@ function addYoutubeItem(){const u=document.getElementById('kb-yt-url').value.tri
 function addKBItem(item){item.id=Date.now().toString();item.addedAt=new Date().toLocaleDateString();knowledgeItems.unshift(item);saveKB();renderKB();toast('Added to knowledge base \u2713','success');updateChecklist();}
 function deleteKBItem(id){knowledgeItems=knowledgeItems.filter(i=>i.id!==id);saveKB();renderKB();toast('Removed','success');updateChecklist();}
 function renderKB(){document.getElementById('kb-count').textContent=knowledgeItems.length;const list=document.getElementById('kb-list');if(!knowledgeItems.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">\ud83d\udcad</div><p>No items yet. Add your first one above.</p></div>';return;}list.innerHTML=knowledgeItems.map(i=>`<div class="kb-item"><div class="kb-item-icon">${i.icon}</div><div class="kb-item-body"><div class="kb-item-title">${esc(i.title)}</div><div class="kb-item-meta">${i.type} &middot; ${i.addedAt} &middot; ${i.content.length.toLocaleString()} chars extracted</div></div><button class="kb-item-delete" onclick="deleteKBItem('${i.id}')">\ud83d\uddd1</button></div>`).join('');}
-function buildCtx(){if(!knowledgeItems.length)return'No knowledge base content added yet.';return knowledgeItems.map((i,n)=>`[Source ${n+1}: ${i.title}]\n${i.content}`).join('\n\n---\n\n');}
+// Smart context builder - caps chars to stay under TPM
+const CTX_LIMIT=9000;
+function buildCtx(){
+  if(!knowledgeItems.length)return'No knowledge base content added yet.';
+  let out='',budget=CTX_LIMIT;
+  for(let n=0;n<knowledgeItems.length;n++){
+    const i=knowledgeItems[n];
+    const hdr=`[Source ${n+1}: ${i.title}]\n`;
+    const avail=Math.max(0,budget-hdr.length-20);
+    if(avail<50)break;
+    const snip=i.content.slice(0,avail);
+    out+=(out?'\n\n---\n\n':'')+hdr+snip+(snip.length<i.content.length?' [truncated]':'');
+    budget-=hdr.length+snip.length;
+    if(budget<=0)break;
+  }
+  return out||'No knowledge base content added yet.';
+}
 
 // CHAT
 function checkWarn(){const w=document.getElementById('api-warn');if(w)w.style.display=(isDemoMode||!getKey())?'block':'none';}
@@ -415,10 +444,15 @@ async function sendMessage(){
   const tid='t'+Date.now();appendTyping(tid);
   try{
     const sys=`${getBotSys()}\n\nYou are ${getBotName()}, an AI customer support assistant.\n\nKNOWLEDGE BASE:\n${buildCtx()}\n\nRULES:\n1. Answer ONLY from the knowledge base above.\n2. If not found, say: "I don't have specific information about that. Please contact our support team directly."\n3. Be concise and friendly. Use bullet points for lists.\n4. Reply in the same language the user uses.`;
-    const msgs=[{role:'system',content:sys},...chatHistory.slice(-12)];
-    const res=await fetch(GROQ_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},body:JSON.stringify({model:GROQ_MODEL,messages:msgs,max_tokens:1024,temperature:0.4})});
+    const msgs=[{role:'system',content:sys},...chatHistory.slice(-6)];
+    const res=await fetch(GROQ_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},body:JSON.stringify({model:getModel(),messages:msgs,max_tokens:800,temperature:0.4})});
     const data=await res.json();removeTyping(tid);
-    if(data.error){appendMsg('bot','\u26a0\ufe0f API Error: '+data.error.message);return;}
+    if(data.error){
+      if(data.error.message&&data.error.message.includes('rate_limit')||data.error.message&&data.error.message.includes('Rate limit')){
+        const m=data.error.message.match(/try again in ([\d.]+)s/);const w=m?Math.ceil(parseFloat(m[1])):30;
+        appendMsg('bot','\u23f1\ufe0f Rate limit hit! Wait '+w+' seconds, then try again. Or go to \u2699\ufe0f Settings and switch to a higher-TPM model like Llama 3.1 8B Instant (30,000 TPM).');
+      }else{appendMsg('bot','\u26a0\ufe0f API Error: '+data.error.message);}
+      return;}
     const reply=data.choices?.[0]?.message?.content||'Sorry, no response generated.';
     appendMsg('bot',reply);chatHistory.push({role:'assistant',content:reply});
   }catch(err){removeTyping(tid);appendMsg('bot','\u26a0\ufe0f Connection error. Check your API key and internet.');console.error(err);}
@@ -431,7 +465,34 @@ function fmtMd(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
 // SETTINGS
-function loadSettingsUI(){const k=getKey();document.getElementById('groq-key-input').value=k?'\u2022'.repeat(24):'';document.getElementById('key-status').innerHTML=k?'<span class="status-dot green"></span>Key saved':'<span class="status-dot red"></span>Not set';document.getElementById('bot-name-input').value=getBotName();document.getElementById('bot-instructions').value=getBotSys();updateChecklist();}
+function loadSettingsUI(){
+  const k=getKey();
+  document.getElementById('groq-key-input').value=k?'\u2022'.repeat(24):'';
+  document.getElementById('key-status').innerHTML=k?'<span class="status-dot green"></span>Key saved':'<span class="status-dot red"></span>Not set';
+  document.getElementById('bot-name-input').value=getBotName();
+  document.getElementById('bot-instructions').value=getBotSys();
+  // Render model selector
+  const cur=getModel();
+  const sel=document.getElementById('model-selector');
+  if(sel){sel.innerHTML=GROQ_MODELS.map(m=>`
+    <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:${m.id===cur?'rgba(249,115,22,.1)':'var(--surface)'};border:1px solid ${m.id===cur?'rgba(249,115,22,.3)':'var(--border)'};border-radius:var(--radius-sm);cursor:pointer;transition:all .2s">
+      <input type="radio" name="model_pick" value="${m.id}" ${m.id===cur?'checked':''} style="margin-top:3px;accent-color:var(--accent)"/>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:${m.id===cur?'var(--accent)':'var(--text)'}">${m.label}${m.id==='llama-3.1-8b-instant'?' &#11088;':''}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${m.tpm}</div>
+      </div>
+    </label>`).join('');}
+  updateChecklist();
+}
+function saveModel(){
+  const picked=document.querySelector('input[name=model_pick]:checked');
+  if(!picked){toast('Select a model.','error');return;}
+  LS.set('sai_groq_model',picked.value);
+  const m=GROQ_MODELS.find(x=>x.id===picked.value);
+  document.getElementById('user-badge').textContent=(m?m.label:'Model')+' \u2713';
+  toast('Model saved: '+(m?m.label:picked.value)+' \u2713','success');
+  loadSettingsUI();
+}
 function saveGroqKey(){const v=document.getElementById('groq-key-input').value.trim();if(!v||v.startsWith('\u2022')){toast('Enter a new API key.','error');return;}if(!v.startsWith('gsk_')){toast('Groq keys start with gsk_...','error');return;}LS.set('sai_groq_key',v);isDemoMode=false;toast('API key saved \u2713','success');document.getElementById('key-status').innerHTML='<span class="status-dot green"></span>Key saved';checkWarn();updateChecklist();document.getElementById('user-badge').textContent='Llama 3.3 70B \u2713';}
 function saveBotSettings(){const n=document.getElementById('bot-name-input').value.trim(),s=document.getElementById('bot-instructions').value.trim();if(n)LS.set('sai_bot_name',n);if(s)LS.set('sai_bot_sys',s);toast('Persona saved \u2713','success');}
 function updateChecklist(){const items=[{l:'Groq API key configured',d:!!getKey()},{l:'Knowledge base has content',d:knowledgeItems.length>0},{l:'Bot persona customized',d:!!LS.get('sai_bot_name')}];const el=document.getElementById('checklist');if(!el)return;el.innerHTML=items.map(i=>`<div class="checklist-item"><span>${i.d?'\u2705':'\u2b1c'}</span><span style="color:${i.d?'var(--text)':'var(--text-muted)'}">${i.l}</span></div>`).join('');}

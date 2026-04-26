@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SupportAI — Powered by Groq (Free)</title>
+<title>SupportAI — Intelligent Knowledge Assistant</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -11,22 +11,35 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0a0c10;--surface:#111318;--surface2:#181c24;--border:#1f2530;--accent:#f97316;--accent2:#fb923c;--danger:#ff4565;--success:#22c55e;--text:#e8eaf0;--text-muted:#6b7280;--text-dim:#3d4452;--font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;--radius:14px;--radius-sm:8px;--glow:0 0 40px rgba(249,115,22,.12);--shadow:0 8px 32px rgba(0,0,0,.4)}
+:root{
+  --bg:#0a0c10;--surface:#111318;--surface2:#181c24;--border:#1f2530;
+  --accent:#f97316;--accent2:#fb923c;--danger:#ff4565;--success:#22c55e;--info:#3b82f6;
+  --text:#e8eaf0;--text-muted:#6b7280;--text-dim:#3d4452;
+  --font-display:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  --radius:14px;--radius-sm:8px;--glow:0 0 40px rgba(249,115,22,.12);--shadow:0 8px 32px rgba(0,0,0,.4)
+}
 html,body{height:100%;font-family:var(--font-body);background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow:hidden}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
 .screen{display:none;height:100vh}.screen.active{display:flex}
-#auth-screen{align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 20% 20%,rgba(249,115,22,.07) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(251,146,60,.07) 0%,transparent 60%)}
-.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:44px;width:460px;max-width:93vw;box-shadow:var(--shadow),var(--glow);animation:slideUp .5s cubic-bezier(.16,1,.3,1)}
+/* AUTH */
+#auth-screen{align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 20% 20%,rgba(249,115,22,.07) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(59,130,246,.07) 0%,transparent 60%)}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:44px;width:480px;max-width:93vw;box-shadow:var(--shadow),var(--glow);animation:slideUp .5s cubic-bezier(.16,1,.3,1)}
 @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 .auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:20px}
-.auth-logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
-.auth-logo-text{font-family:var(--font-display);font-size:23px;font-weight:800;letter-spacing:-.5px}
+.auth-logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.auth-logo-text{font-family:var(--font-display);font-size:24px;font-weight:800;letter-spacing:-.5px}
 .auth-logo-text span{color:var(--accent)}
 .auth-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);border-radius:100px;padding:4px 12px;font-size:11px;color:var(--accent);font-weight:700;margin-bottom:16px}
-.auth-title{font-family:var(--font-display);font-size:26px;font-weight:700;margin-bottom:6px;letter-spacing:-.5px}
-.auth-sub{color:var(--text-muted);font-size:14px;margin-bottom:22px;line-height:1.65}
+.auth-title{font-family:var(--font-display);font-size:26px;font-weight:700;margin-bottom:6px}
+.auth-sub{color:var(--text-muted);font-size:14px;margin-bottom:20px;line-height:1.65}
 .auth-sub a{color:var(--accent);text-decoration:none;font-weight:500}
-.field{margin-bottom:14px}
+.provider-tabs{display:flex;gap:8px;margin-bottom:16px}
+.ptab{flex:1;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);font-size:13px;font-weight:500;background:var(--surface2);color:var(--text-muted);transition:all .2s;text-align:center}
+.ptab.active{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:var(--accent)}
+.provider-info{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--text-muted);line-height:1.6}
+.provider-info strong{color:var(--text)}
+.provider-info a{color:var(--accent);text-decoration:none}
+.field{margin-bottom:12px}
 .field label{display:block;font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:6px}
 .field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
 .field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(249,115,22,.1)}
@@ -34,89 +47,95 @@ html,body{height:100%;font-family:var(--font-body);background:var(--bg);color:va
 .btn-primary{width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--radius-sm);color:#fff;font-family:var(--font-display);font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:4px}
 .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(249,115,22,.35)}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.auth-err{margin-top:14px;padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;display:none;background:rgba(255,69,101,.12);color:var(--danger);border:1px solid rgba(255,69,101,.2)}
-.steps{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:18px}
-.steps p{font-size:11px;color:var(--text-muted);margin-bottom:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
-.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:7px;font-size:13px;color:var(--text-muted)}
-.step-num{width:18px;height:18px;border-radius:50%;background:rgba(249,115,22,.15);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
-.demo-bar{text-align:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.auth-err{margin-top:12px;padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;display:none;background:rgba(255,69,101,.12);color:var(--danger);border:1px solid rgba(255,69,101,.2)}
+.demo-bar{text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
 .demo-bar p{font-size:12px;color:var(--text-muted);margin-bottom:8px}
 .btn-demo{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:9px 20px;border-radius:var(--radius-sm);cursor:pointer;font-family:var(--font-body);font-size:13px;transition:all .2s}
 .btn-demo:hover{border-color:var(--accent);color:var(--accent)}
+/* APP */
 #app-screen{flex-direction:row}
 .sidebar{width:260px;min-width:260px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh}
-.sidebar-header{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.sidebar-header{padding:18px 18px 14px;border-bottom:1px solid var(--border)}
 .sidebar-logo{display:flex;align-items:center;gap:9px;margin-bottom:4px}
 .sidebar-logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
 .sidebar-logo-text{font-family:var(--font-display);font-size:18px;font-weight:800}
 .sidebar-logo-text span{color:var(--accent)}
 .sidebar-tagline{font-size:11px;color:var(--text-muted)}
-.sidebar-nav{padding:12px;display:flex;flex-direction:column;gap:2px}
-.nav-section{font-size:11px;font-weight:600;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;padding:8px 12px 4px}
+.sidebar-nav{padding:10px;display:flex;flex-direction:column;gap:2px}
+.nav-section{font-size:11px;font-weight:600;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;padding:8px 10px 4px}
 .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;color:var(--text-muted);font-weight:500;transition:all .15s;border:none;background:transparent;width:100%;text-align:left}
 .nav-item:hover{background:var(--surface2);color:var(--text)}
 .nav-item.active{background:rgba(249,115,22,.1);color:var(--accent)}
-.nav-icon{font-size:16px;width:20px;text-align:center}
-.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border)}
-.user-pill{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:10px}
+.nav-icon{font-size:15px;width:20px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:14px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border-radius:var(--radius-sm);margin-bottom:8px}
 .user-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;font-family:var(--font-display);flex-shrink:0}
 .user-info{flex:1;min-width:0}
 .user-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .user-badge{font-size:10px;color:var(--accent)}
-.btn-logout{width:100%;padding:9px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-muted);font-size:13px;cursor:pointer;font-family:var(--font-body);transition:all .2s}
+.btn-logout{width:100%;padding:8px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-muted);font-size:13px;cursor:pointer;font-family:var(--font-body);transition:all .2s}
 .btn-logout:hover{border-color:var(--danger);color:var(--danger)}
 .main-content{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 .panel{display:none;flex-direction:column;height:100%;overflow:hidden}
 .panel.active{display:flex}
-.panel-header{padding:18px 28px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
-.panel-header-left h1{font-family:var(--font-display);font-size:22px;font-weight:700}
-.panel-header-left p{font-size:13px;color:var(--text-muted);margin-top:2px}
-.model-chip{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);border-radius:100px;padding:4px 12px;font-size:12px;color:var(--accent);font-weight:600}
-.chat-messages{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:20px}
+.panel-header{padding:16px 26px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel-header-left h1{font-family:var(--font-display);font-size:20px;font-weight:700}
+.panel-header-left p{font-size:13px;color:var(--text-muted);margin-top:1px}
+.model-chip{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);border-radius:100px;padding:4px 12px;font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap}
+/* CHAT */
+.chat-messages{flex:1;overflow-y:auto;padding:22px 26px;display:flex;flex-direction:column;gap:18px}
 .chat-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:14px;animation:fadeIn .5s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.welcome-icon{width:68px;height:68px;background:linear-gradient(135deg,rgba(249,115,22,.2),rgba(251,146,60,.2));border:1px solid rgba(249,115,22,.3);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px}
-.welcome-title{font-family:var(--font-display);font-size:24px;font-weight:700}
-.welcome-sub{color:var(--text-muted);font-size:14px;max-width:380px;line-height:1.6}
-.faq-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+.welcome-icon{width:68px;height:68px;background:linear-gradient(135deg,rgba(249,115,22,.2),rgba(59,130,246,.2));border:1px solid rgba(249,115,22,.3);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px}
+.welcome-title{font-family:var(--font-display);font-size:22px;font-weight:700}
+.welcome-sub{color:var(--text-muted);font-size:14px;max-width:420px;line-height:1.6}
+.faq-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:540px}
 .faq-chip{padding:8px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:100px;font-size:13px;color:var(--text-muted);cursor:pointer;transition:all .2s;font-family:var(--font-body)}
 .faq-chip:hover{background:rgba(249,115,22,.08);border-color:rgba(249,115,22,.3);color:var(--accent)}
-.message{display:flex;gap:12px;max-width:780px;animation:msgIn .3s cubic-bezier(.16,1,.3,1)}
+.message{display:flex;gap:12px;max-width:800px;animation:msgIn .3s cubic-bezier(.16,1,.3,1)}
 @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .message.user{flex-direction:row-reverse;align-self:flex-end}
 .msg-avatar{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:2px}
 .message.bot .msg-avatar{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
-.message.user .msg-avatar{background:var(--surface2);border:1px solid var(--border)}
-.msg-bubble{padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.65;max-width:620px}
+.message.user .msg-avatar{background:var(--surface2);border:1px solid var(--border);font-size:14px}
+.msg-bubble{padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.7;max-width:640px}
 .message.bot .msg-bubble{background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:4px}
 .message.user .msg-bubble{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.2);border-bottom-right-radius:4px}
 .msg-bubble p{margin-bottom:8px}.msg-bubble p:last-child{margin-bottom:0}
 .msg-bubble strong{color:var(--accent);font-weight:600}
-.msg-bubble ul,.msg-bubble ol{padding-left:20px;margin:6px 0}
-.msg-bubble li{margin-bottom:4px}
+.msg-bubble ul,.msg-bubble ol{padding-left:20px;margin:8px 0}
+.msg-bubble li{margin-bottom:5px}
 .msg-bubble code{background:rgba(249,115,22,.1);padding:1px 6px;border-radius:4px;font-size:13px;color:var(--accent)}
+.msg-bubble h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin:10px 0 6px;color:var(--accent2)}
+.msg-source{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--text-dim);display:flex;flex-wrap:wrap;gap:4px}
+.src-tag{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);border-radius:100px;padding:2px 8px;color:var(--info)}
 .typing-indicator{display:flex;gap:4px;align-items:center;padding:14px 16px}
 .typing-dot{width:6px;height:6px;border-radius:50%;background:var(--text-muted);animation:typingBounce 1.2s ease-in-out infinite}
 .typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
 @keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
-.chat-input-area{padding:14px 28px 20px;border-top:1px solid var(--border);flex-shrink:0}
+.chat-toolbar{padding:8px 26px 0;flex-shrink:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tool-chip{padding:4px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:100px;font-size:12px;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.tool-chip:hover{border-color:var(--accent);color:var(--accent)}
+.tool-chip.active{background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:var(--accent)}
+.chat-input-area{padding:10px 26px 18px;border-top:1px solid var(--border);flex-shrink:0;margin-top:8px}
 .api-warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:#f59e0b;margin-bottom:10px;display:none}
 .chat-input-wrap{display:flex;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:10px 12px;transition:all .2s}
 .chat-input-wrap:focus-within{border-color:rgba(249,115,22,.4);box-shadow:0 0 0 3px rgba(249,115,22,.08)}
-#chat-input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:14px;resize:none;max-height:120px;min-height:24px;line-height:1.5;padding:2px 0}
+#chat-input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:14px;resize:none;max-height:140px;min-height:24px;line-height:1.5;padding:2px 0}
 #chat-input::placeholder{color:var(--text-dim)}
 .send-btn{width:36px;height:36px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s;align-self:flex-end}
 .send-btn:hover{transform:scale(1.05);box-shadow:0 4px 12px rgba(249,115,22,.35)}
 .send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.kb-content{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:18px}
-.upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.upload-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:18px 14px;cursor:pointer;transition:all .2s;text-align:center}
+/* KB */
+.kb-content{flex:1;overflow-y:auto;padding:20px 26px;display:flex;flex-direction:column;gap:16px}
+.upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.upload-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 12px;cursor:pointer;transition:all .2s;text-align:center}
 .upload-card:hover{border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.04);transform:translateY(-2px)}
-.card-icon{font-size:26px;margin-bottom:8px}
-.card-title{font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:3px}
+.card-icon{font-size:24px;margin-bottom:7px}
+.card-title{font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:2px}
 .card-desc{font-size:11px;color:var(--text-muted)}
-.upload-form{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
-.upload-form h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:14px}
+.upload-form{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.upload-form h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:12px}
 .kb-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color .2s;margin-bottom:10px}
 .kb-input:focus{border-color:var(--accent)}
 .kb-input::placeholder{color:var(--text-dim)}
@@ -124,249 +143,590 @@ textarea.kb-input{height:90px;resize:vertical;line-height:1.6}
 .btn-add{padding:9px 18px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--radius-sm);color:#fff;font-family:var(--font-display);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
 .btn-add:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(249,115,22,.3)}
 .btn-add:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.file-drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.file-drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
 .file-drop-zone:hover,.file-drop-zone.drag-over{border-color:var(--accent);background:rgba(249,115,22,.04)}
 .file-drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.drop-icon{font-size:32px;margin-bottom:10px}
-.drop-title{font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:4px}
+.drop-icon{font-size:28px;margin-bottom:8px}
+.drop-title{font-family:var(--font-display);font-size:14px;font-weight:700;margin-bottom:3px}
 .drop-sub{font-size:12px;color:var(--text-muted)}
-.file-badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
-.file-badge{padding:3px 10px;background:var(--surface);border:1px solid var(--border);border-radius:100px;font-size:11px;color:var(--text-muted);font-weight:600}
-.progress-bar-wrap{background:var(--surface);border-radius:100px;height:6px;margin-top:14px;overflow:hidden;display:none}
+.file-badges{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px}
+.file-badge{padding:3px 9px;background:var(--surface);border:1px solid var(--border);border-radius:100px;font-size:11px;color:var(--text-muted);font-weight:600}
+.progress-bar-wrap{background:var(--surface);border-radius:100px;height:5px;margin-top:12px;overflow:hidden;display:none}
 .progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width .3s;width:0%}
-.extract-status{font-size:13px;color:var(--text-muted);margin-top:10px;display:none;text-align:center}
+.extract-status{font-size:13px;color:var(--text-muted);margin-top:8px;display:none;text-align:center}
 .fetch-status{font-size:13px;margin-top:8px;display:none;padding:8px 12px;border-radius:var(--radius-sm)}
 .fetch-status.loading{background:rgba(249,115,22,.08);color:var(--accent2);border:1px solid rgba(249,115,22,.2)}
 .fetch-status.ok{background:rgba(34,197,94,.08);color:var(--success);border:1px solid rgba(34,197,94,.2)}
 .fetch-status.err{background:rgba(255,69,101,.08);color:var(--danger);border:1px solid rgba(255,69,101,.2)}
-.kb-list-section h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.kb-stats{display:flex;gap:10px;flex-wrap:wrap}
+.kb-stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;flex:1;min-width:100px}
+.kb-stat-val{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent)}
+.kb-stat-label{font-size:11px;color:var(--text-muted);margin-top:2px}
+.kb-list-section h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .kb-count{font-size:12px;background:rgba(249,115,22,.1);color:var(--accent);padding:2px 8px;border-radius:100px;font-family:var(--font-body);font-weight:500}
-.kb-item{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;animation:msgIn .3s ease}
+.kb-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:7px;animation:msgIn .3s ease;cursor:pointer;transition:border-color .2s}
+.kb-item:hover{border-color:rgba(249,115,22,.3)}
 .kb-item-icon{font-size:18px;flex-shrink:0;margin-top:1px}
 .kb-item-body{flex:1;min-width:0}
 .kb-item-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
 .kb-item-meta{font-size:11px;color:var(--text-muted)}
-.kb-item-delete{background:transparent;border:none;color:var(--text-dim);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;transition:all .2s;flex-shrink:0}
+.kb-item-preview{font-size:12px;color:var(--text-dim);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kb-item-delete{background:transparent;border:none;color:var(--text-dim);cursor:pointer;font-size:15px;padding:2px 6px;border-radius:4px;transition:all .2s;flex-shrink:0}
 .kb-item-delete:hover{color:var(--danger);background:rgba(255,69,101,.1)}
 .empty-state{text-align:center;padding:32px;color:var(--text-muted);font-size:14px}
 .empty-icon{font-size:32px;margin-bottom:8px}
-.settings-content{flex:1;overflow-y:auto;padding:24px 28px;display:flex;flex-direction:column;gap:18px;max-width:640px}
-.settings-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
-.settings-card h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:4px}
+/* SETTINGS */
+.settings-content{flex:1;overflow-y:auto;padding:20px 26px;display:flex;flex-direction:column;gap:16px;max-width:660px}
+.settings-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.settings-card h3{font-family:var(--font-display);font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
 .settings-card p{font-size:13px;color:var(--text-muted);margin-bottom:14px;line-height:1.6}
 .settings-card p a{color:var(--accent);text-decoration:none}
-.settings-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color .2s;margin-bottom:12px}
+.settings-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color .2s;margin-bottom:10px}
 .settings-input:focus{border-color:var(--accent)}
-.settings-row{display:flex;gap:10px;align-items:center}
+.settings-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .btn-save{padding:9px 20px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--radius-sm);color:#fff;font-family:var(--font-display);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
 .btn-save:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(249,115,22,.3)}
 .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .status-dot.green{background:var(--success);box-shadow:0 0 6px var(--success)}
 .status-dot.red{background:var(--danger)}
 .free-badge{display:inline-flex;align-items:center;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:100px;padding:2px 10px;font-size:11px;color:var(--success);font-weight:700;margin-left:8px;vertical-align:middle}
-.checklist-item{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px}
-.limit-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.limit-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;text-align:center}
-.limit-val{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--accent)}
-.limit-label{font-size:11px;color:var(--text-muted);margin-top:2px}
-.info-box{background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.18);border-radius:var(--radius-sm);padding:13px 15px;font-size:13px;color:var(--text-muted);line-height:1.6}
+.key-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px}
+.key-row input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:13px}
+.key-row input::placeholder{color:var(--text-dim)}
+.key-row-label{font-size:11px;color:var(--text-muted);min-width:48px}
+.key-del{background:transparent;border:none;color:var(--text-dim);cursor:pointer;font-size:16px;padding:2px 4px;border-radius:4px;transition:color .2s}
+.key-del:hover{color:var(--danger)}
+.btn-outline{padding:7px 14px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-muted);font-family:var(--font-body);font-size:13px;cursor:pointer;transition:all .2s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.model-option{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;margin-bottom:6px;transition:all .2s}
+.model-option.selected{background:rgba(249,115,22,.08);border-color:rgba(249,115,22,.3)}
+.model-option input{margin-top:3px;accent-color:var(--accent);flex-shrink:0}
+.model-option-info{}
+.model-option-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.model-option-tpm{font-size:11px;color:var(--text-muted)}
+.checklist-item{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:7px}
+.info-box{background:rgba(249,115,22,.05);border:1px solid rgba(249,115,22,.15);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-muted);line-height:1.6}
 .info-box strong{color:var(--accent2)}
-#toast{position:fixed;bottom:28px;right:28px;padding:12px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:10000;transform:translateY(60px);opacity:0;transition:all .3s cubic-bezier(.16,1,.3,1);pointer-events:none;max-width:320px}
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;padding:11px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:10000;transform:translateY(60px);opacity:0;transition:all .3s cubic-bezier(.16,1,.3,1);pointer-events:none;max-width:320px}
 #toast.show{transform:translateY(0);opacity:1}
 #toast.success{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--success)}
 #toast.error{background:rgba(255,69,101,.15);border:1px solid rgba(255,69,101,.3);color:var(--danger)}
 #toast.info{background:rgba(249,115,22,.15);border:1px solid rgba(249,115,22,.3);color:var(--accent2)}
-@media(max-width:768px){.sidebar{width:220px;min-width:220px}.upload-grid{grid-template-columns:1fr 1fr}.limit-grid{grid-template-columns:1fr}.chat-messages,.kb-content,.settings-content{padding:16px}.panel-header,.chat-input-area{padding:16px}.auth-box{padding:30px 22px}}
+@media(max-width:768px){.sidebar{width:220px;min-width:220px}.upload-grid{grid-template-columns:1fr 1fr}.chat-messages,.kb-content,.settings-content{padding:14px}.panel-header,.chat-input-area{padding:14px}.auth-box{padding:28px 20px}}
 </style>
 </head>
 <body>
+
+<!-- AUTH -->
 <div id="auth-screen" class="screen active">
   <div class="auth-box">
-    <div class="auth-logo"><div class="auth-logo-icon">&#9889;</div><div class="auth-logo-text">Support<span>AI</span></div></div>
-    <div class="auth-badge">&#9889; Powered by Groq &mdash; 100% Free Forever</div>
-    <div class="auth-title">Get started free</div>
-    <div class="auth-sub">Paste your <strong style="color:var(--text)">free Groq API key</strong> below. Get one at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a> &mdash; no credit card needed.</div>
-    <div class="steps">
-      <p>How to get your free key</p>
-      <div class="step"><div class="step-num">1</div><span>Go to <strong style="color:var(--text)">console.groq.com</strong></span></div>
-      <div class="step"><div class="step-num">2</div><span>Sign up free (Google / GitHub / email)</span></div>
-      <div class="step"><div class="step-num">3</div><span>Click <strong style="color:var(--text)">API Keys &rarr; Create API Key</strong></span></div>
-      <div class="step"><div class="step-num">4</div><span>Copy key starting with <code style="color:var(--accent);background:rgba(249,115,22,.1);padding:1px 5px;border-radius:3px">gsk_...</code> and paste below</span></div>
+    <div class="auth-logo"><div class="auth-logo-icon">&#129504;</div><div class="auth-logo-text">Support<span>AI</span></div></div>
+    <div class="auth-badge">&#129504; Intelligent Knowledge Assistant</div>
+    <div class="auth-title">Connect your AI provider</div>
+    <div class="auth-sub">Choose a provider and paste your free API key to get started.</div>
+    <div class="provider-tabs">
+      <button class="ptab active" onclick="selectProvider('groq',this)">&#9889; Groq (Free)</button>
+      <button class="ptab" onclick="selectProvider('cerebras',this)">&#9889; Cerebras (Free)</button>
     </div>
-    <div class="field"><label>Groq API Key</label><input type="password" id="auth-api-key" placeholder="gsk_..." onkeydown="if(event.key==='Enter')handleKeyLogin()"/></div>
-    <button class="btn-primary" onclick="handleKeyLogin()" id="login-btn">Start for Free &rarr;</button>
+    <div id="provider-info" class="provider-info">
+      <strong>Groq Free Tier</strong> &mdash; 30,000 TPM with Llama 3.1 8B. Get key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a>. No credit card needed.
+    </div>
+    <div class="field">
+      <label id="key-label">Groq API Key</label>
+      <input type="password" id="auth-api-key" placeholder="gsk_..." onkeydown="if(event.key==='Enter')handleKeyLogin()"/>
+    </div>
+    <button class="btn-primary" onclick="handleKeyLogin()" id="login-btn">Connect &amp; Start &rarr;</button>
     <div id="auth-err" class="auth-err"></div>
-    <div class="demo-bar"><p>Just want to explore the UI?</p><button class="btn-demo" onclick="enterDemoMode()">&#128640; Try Demo Mode</button></div>
+    <div class="demo-bar"><p>Just want to explore?</p><button class="btn-demo" onclick="enterDemoMode()">&#128640; Demo Mode</button></div>
   </div>
 </div>
 
+<!-- APP -->
 <div id="app-screen" class="screen">
   <div class="sidebar">
     <div class="sidebar-header">
-      <div class="sidebar-logo"><div class="sidebar-logo-icon">&#9889;</div><div class="sidebar-logo-text">Support<span>AI</span></div></div>
-      <div class="sidebar-tagline">Intelligent Customer Assistant</div>
+      <div class="sidebar-logo"><div class="sidebar-logo-icon">&#129504;</div><div class="sidebar-logo-text">Support<span>AI</span></div></div>
+      <div class="sidebar-tagline">Intelligent Knowledge Assistant</div>
     </div>
     <div class="sidebar-nav">
       <div class="nav-section">Menu</div>
-      <button class="nav-item active" onclick="showPanel('chat')" id="nav-chat"><span class="nav-icon">&#128172;</span>Chat Assistant</button>
+      <button class="nav-item active" onclick="showPanel('chat')" id="nav-chat"><span class="nav-icon">&#128172;</span>Chat</button>
       <button class="nav-item" onclick="showPanel('kb')" id="nav-kb"><span class="nav-icon">&#128218;</span>Knowledge Base</button>
       <button class="nav-item" onclick="showPanel('settings')" id="nav-settings"><span class="nav-icon">&#9881;&#65039;</span>Settings</button>
     </div>
     <div class="sidebar-footer">
       <div class="user-pill">
         <div class="user-avatar" id="user-avatar">G</div>
-        <div class="user-info"><div class="user-name" id="user-name-display">&mdash;</div><div class="user-badge" id="user-badge">Llama 3.3 70B via Groq</div></div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-display">&mdash;</div>
+          <div class="user-badge" id="user-badge">Loading&hellip;</div>
+        </div>
       </div>
       <button class="btn-logout" onclick="handleLogout()">Sign Out</button>
     </div>
   </div>
   <div class="main-content">
+
     <!-- CHAT -->
     <div class="panel active" id="panel-chat">
       <div class="panel-header">
-        <div class="panel-header-left"><h1>Chat Assistant</h1><p>Answers grounded in your knowledge base</p></div>
-        <div class="model-chip">&#9889; llama-3.3-70b-versatile</div>
+        <div class="panel-header-left"><h1>Chat</h1><p>Ask anything about your uploaded documents</p></div>
+        <div class="model-chip" id="model-chip-display">&#9889; &mdash;</div>
       </div>
       <div class="chat-messages" id="chat-messages">
         <div class="chat-welcome" id="chat-welcome">
-          <div class="welcome-icon">&#9889;</div>
-          <div class="welcome-title">How can I help you today?</div>
-          <div class="welcome-sub">I'll answer based on your knowledge base. Add content in the Knowledge Base tab, then ask away!</div>
+          <div class="welcome-icon">&#129504;</div>
+          <div class="welcome-title">Ready to answer from your docs</div>
+          <div class="welcome-sub">Upload your PDFs, Word files, or websites in the Knowledge Base tab. Then ask anything &mdash; I'll analyze and interpret your content intelligently.</div>
           <div class="faq-chips">
-            <div class="faq-chip" onclick="sendFaq(this)">How do I get started?</div>
-            <div class="faq-chip" onclick="sendFaq(this)">What are your pricing plans?</div>
-            <div class="faq-chip" onclick="sendFaq(this)">How do I contact support?</div>
-            <div class="faq-chip" onclick="sendFaq(this)">What features are available?</div>
-            <div class="faq-chip" onclick="sendFaq(this)">What's your refund policy?</div>
+            <div class="faq-chip" onclick="sendFaq(this)">Summarize everything I uploaded</div>
+            <div class="faq-chip" onclick="sendFaq(this)">What are the key topics?</div>
+            <div class="faq-chip" onclick="sendFaq(this)">Give me insights from the documents</div>
+            <div class="faq-chip" onclick="sendFaq(this)">What products or services are mentioned?</div>
+            <div class="faq-chip" onclick="sendFaq(this)">Compare the different sections</div>
           </div>
         </div>
       </div>
+      <div class="chat-toolbar" id="chat-toolbar" style="display:none">
+        <span style="font-size:12px;color:var(--text-muted)">Mode:</span>
+        <button class="tool-chip active" id="mode-smart" onclick="setMode('smart',this)">&#129504; Smart RAG</button>
+        <button class="tool-chip" id="mode-full" onclick="setMode('full',this)">&#128196; Full Context</button>
+        <button class="tool-chip" id="mode-creative" onclick="setMode('creative',this)">&#127775; Creative</button>
+        <button class="tool-chip" id="btn-clear" onclick="clearChat()" style="margin-left:auto">&#128465; Clear</button>
+      </div>
       <div class="chat-input-area">
-        <div class="api-warn" id="api-warn">&#9888;&#65039; <strong>Demo mode:</strong> AI responses disabled. Go to Settings to add your free Groq API key.</div>
+        <div class="api-warn" id="api-warn">&#9888;&#65039; <strong>Demo mode:</strong> Add your API key in Settings.</div>
         <div class="chat-input-wrap">
-          <textarea id="chat-input" rows="1" placeholder="Ask a question about your product or service&hellip;" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+          <textarea id="chat-input" rows="1" placeholder="Ask anything about your documents&hellip;" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
           <button class="send-btn" onclick="sendMessage()" id="send-btn">&#9658;</button>
         </div>
       </div>
     </div>
+
     <!-- KB -->
     <div class="panel" id="panel-kb">
       <div class="panel-header">
-        <div class="panel-header-left"><h1>Knowledge Base</h1><p>Add text, websites, files &mdash; AI reads them all</p></div>
+        <div class="panel-header-left"><h1>Knowledge Base</h1><p>Upload any content &mdash; AI will intelligently retrieve & answer from it</p></div>
       </div>
       <div class="kb-content">
+        <div class="kb-stats">
+          <div class="kb-stat"><div class="kb-stat-val" id="stat-docs">0</div><div class="kb-stat-label">Documents</div></div>
+          <div class="kb-stat"><div class="kb-stat-val" id="stat-chunks">0</div><div class="kb-stat-label">Searchable chunks</div></div>
+          <div class="kb-stat"><div class="kb-stat-val" id="stat-chars">0</div><div class="kb-stat-label">Total chars</div></div>
+        </div>
         <div class="upload-grid">
           <div class="upload-card" onclick="showUploadForm('text')"><div class="card-icon">&#128221;</div><div class="card-title">Paste Text</div><div class="card-desc">FAQs, policies, notes</div></div>
-          <div class="upload-card" onclick="showUploadForm('url')"><div class="card-icon">&#127760;</div><div class="card-title">Website URL</div><div class="card-desc">Auto-reads page content</div></div>
+          <div class="upload-card" onclick="showUploadForm('url')"><div class="card-icon">&#127760;</div><div class="card-title">Website URL</div><div class="card-desc">Auto-reads content</div></div>
           <div class="upload-card" onclick="showUploadForm('file')"><div class="card-icon">&#128196;</div><div class="card-title">Upload File</div><div class="card-desc">PDF, Word, PPT, TXT&hellip;</div></div>
-          <div class="upload-card" onclick="showUploadForm('youtube')"><div class="card-icon">&#9654;&#65039;</div><div class="card-title">YouTube</div><div class="card-desc">Add video description</div></div>
+          <div class="upload-card" onclick="showUploadForm('youtube')"><div class="card-icon">&#9654;&#65039;</div><div class="card-title">YouTube</div><div class="card-desc">Video description</div></div>
         </div>
         <div id="upload-form-container"></div>
         <div class="kb-list-section">
-          <h3>Knowledge Items <span class="kb-count" id="kb-count">0</span></h3>
-          <div id="kb-list"><div class="empty-state"><div class="empty-icon">&#128205;</div><p>No items yet. Add your first one above.</p></div></div>
+          <h3>Documents <span class="kb-count" id="kb-count">0</span></h3>
+          <div id="kb-list"><div class="empty-state"><div class="empty-icon">&#128205;</div><p>No documents yet. Upload PDFs, paste text, or add a website URL above.</p></div></div>
         </div>
       </div>
     </div>
+
     <!-- SETTINGS -->
     <div class="panel" id="panel-settings">
-      <div class="panel-header"><div class="panel-header-left"><h1>Settings</h1><p>Configure your AI assistant</p></div></div>
+      <div class="panel-header"><div class="panel-header-left"><h1>Settings</h1><p>Configure provider, keys, and AI behavior</p></div></div>
       <div class="settings-content">
+
         <div class="settings-card">
-          <h3>&#128273; Groq API Key <span class="free-badge">&#10003; FREE</span></h3>
-          <p>Stored in your browser only. Get a free key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a></p>
-          <input type="password" class="settings-input" id="groq-key-input" placeholder="gsk_..."/>
-          <div class="settings-row"><button class="btn-save" onclick="saveGroqKey()">Save Key</button><span id="key-status" style="font-size:13px;color:var(--text-muted)"></span></div>
+          <h3>&#9889; API Keys <span class="free-badge">FREE</span></h3>
+          <p>Add multiple keys from the same or different providers &mdash; the app automatically rotates to the next key when one hits its rate limit. Add keys from <a href="https://console.groq.com/keys" target="_blank">Groq</a> or <a href="https://cloud.cerebras.ai" target="_blank">Cerebras</a>.</p>
+          <div id="key-list"></div>
+          <button class="btn-outline" onclick="addKeyRow()" style="margin-bottom:12px">+ Add another key</button><br/>
+          <button class="btn-save" onclick="saveKeys()">Save Keys</button>
+          <span id="key-status" style="font-size:13px;color:var(--text-muted);margin-left:12px"></span>
         </div>
+
         <div class="settings-card">
-          <h3>&#9889; Model Selection</h3>
-          <p>Choose a model based on your needs. <strong style="color:var(--success)">Llama 3.1 8B Instant</strong> is recommended &mdash; it has 2.5x more free TPM and is very fast.</p>
-          <div id="model-selector" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
+          <h3>&#129504; Model</h3>
+          <p>Higher TPM = fewer rate limit errors. Cerebras gives the most free tokens. All models below are 100% free.</p>
+          <div id="model-selector"></div>
           <button class="btn-save" onclick="saveModel()">Save Model</button>
         </div>
+
         <div class="settings-card">
-          <h3>&#128202; Free Usage Limits (Groq)</h3>
-          <p>Limits per model on the free tier &mdash; higher TPM = less rate limiting.</p>
-          <div class="limit-grid">
-            <div class="limit-card"><div class="limit-val">30K</div><div class="limit-label">TPM (8B models)</div></div>
-            <div class="limit-card"><div class="limit-val">14,400</div><div class="limit-label">Requests / day</div></div>
-            <div class="limit-card"><div class="limit-val">$0</div><div class="limit-label">Cost</div></div>
-          </div>
-        </div>
-        <div class="settings-card">
-          <h3>&#129302; Bot Persona</h3>
-          <p>Give your assistant a name and customize how it responds.</p>
-          <input type="text" class="settings-input" id="bot-name-input" placeholder="e.g. Aria, Max, Support Bot"/>
-          <textarea class="settings-input" id="bot-instructions" rows="3" style="resize:vertical" placeholder="System prompt &mdash; e.g. You are a friendly support agent for Acme Corp."></textarea>
+          <h3>&#129302; AI Persona &amp; Behavior</h3>
+          <p>Customize how the AI responds. Be specific about your organization to get better answers.</p>
+          <input type="text" class="settings-input" id="bot-name-input" placeholder="Bot name (e.g. String Bio Assistant)"/>
+          <textarea class="settings-input" id="bot-instructions" rows="4" style="resize:vertical" placeholder="Describe your organization and how the AI should behave. E.g. You are an assistant for String Bio, a biotechnology company focused on sustainable chemicals. Be analytical, detailed, and always reference specific data from the documents."></textarea>
           <button class="btn-save" onclick="saveBotSettings()">Save Persona</button>
         </div>
-        <div class="settings-card"><h3>&#128203; Setup Checklist</h3><p>Complete these to go fully live:</p><div id="checklist"></div></div>
-        <div class="info-box"><strong>&#128274; Privacy:</strong> API key and knowledge base live in your browser's localStorage only. Nothing is sent to third parties.</div>
+
+        <div class="settings-card">
+          <h3>&#9881;&#65039; RAG Settings</h3>
+          <p>Smart Retrieval (RAG) finds the most relevant parts of your documents for each question. Adjust how much context is retrieved.</p>
+          <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px">Top chunks to retrieve: <strong id="chunk-count-label" style="color:var(--accent)">8</strong></label>
+          <input type="range" id="top-k-slider" min="3" max="20" value="8" style="width:100%;margin-bottom:12px;accent-color:var(--accent)" oninput="document.getElementById('chunk-count-label').textContent=this.value"/>
+          <label style="font-size:13px;color:var(--text-muted);display:block;margin-bottom:6px">Chunk size (chars): <strong id="chunk-size-label" style="color:var(--accent)">800</strong></label>
+          <input type="range" id="chunk-size-slider" min="300" max="1500" value="800" step="100" style="width:100%;margin-bottom:12px;accent-color:var(--accent)" oninput="document.getElementById('chunk-size-label').textContent=this.value"/>
+          <button class="btn-save" onclick="saveRagSettings()">Save RAG Settings</button>
+        </div>
+
+        <div class="settings-card">
+          <h3>&#128203; Setup Status</h3>
+          <div id="checklist"></div>
+        </div>
+        <div class="info-box"><strong>&#128274; Privacy:</strong> All keys and documents are stored in your browser's localStorage only. Nothing is sent to any third party except directly to your chosen AI provider.</div>
       </div>
     </div>
+
   </div>
 </div>
 <div id="toast"></div>
 
 <script>
-const GROQ_API='https://api.groq.com/openai/v1/chat/completions';
-const PROXIES=[u=>`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,u=>`https://corsproxy.io/?${encodeURIComponent(u)}`];
-// Models with their free-tier TPM limits
-const GROQ_MODELS=[
-  {id:'llama-3.1-8b-instant',   label:'Llama 3.1 8B Instant',  tpm:'30,000 TPM — recommended'},
-  {id:'llama3-8b-8192',         label:'Llama 3 8B',             tpm:'30,000 TPM'},
-  {id:'gemma2-9b-it',           label:'Gemma 2 9B',             tpm:'15,000 TPM'},
-  {id:'llama-3.3-70b-versatile',label:'Llama 3.3 70B',         tpm:'12,000 TPM — hits limit fast'},
-];
-const getModel=()=>LS.get('sai_groq_model')||'llama-3.1-8b-instant';
-let isDemoMode=false,chatHistory=[],knowledgeItems=[];
-const LS={get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v)};
-const getKey=()=>LS.get('sai_groq_key')||'';
-const getBotName=()=>LS.get('sai_bot_name')||'SupportAI';
-const getBotSys=()=>LS.get('sai_bot_sys')||'You are a helpful and friendly customer support assistant. Answer questions based only on the provided knowledge base context. If the answer is not in the knowledge base, say so politely and suggest they contact support. Be concise, clear, and professional.';
-if(typeof pdfjsLib!=='undefined')pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-// AUTH
-function handleKeyLogin(){const val=document.getElementById('auth-api-key').value.trim();const btn=document.getElementById('login-btn');if(!val||!val.startsWith('gsk_')){showErr('Please enter a valid Groq key (starts with gsk_...).');return;}LS.set('sai_groq_key',val);btn.textContent='Connecting\u2026';btn.disabled=true;testGroqKey(val).then(ok=>{btn.textContent='Start for Free \u2192';btn.disabled=false;if(ok){isDemoMode=false;onLogin();}else showErr('Key seems invalid. Check console.groq.com.');});}
-async function testGroqKey(key){try{const r=await fetch(GROQ_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:GROQ_MODEL,messages:[{role:'user',content:'Hi'}],max_tokens:5})});const d=await r.json();return!!(d.choices&&d.choices.length);}catch{return false;}}
-function enterDemoMode(){isDemoMode=true;onLogin();}
-function handleLogout(){isDemoMode=false;chatHistory=[];document.getElementById('app-screen').classList.remove('active');document.getElementById('auth-screen').classList.add('active');}
-function onLogin(){document.getElementById('auth-screen').classList.remove('active');document.getElementById('app-screen').classList.add('active');document.getElementById('user-name-display').textContent=isDemoMode?'Demo Mode':'Groq User';const _m=GROQ_MODELS.find(x=>x.id===getModel());document.getElementById('user-badge').textContent=isDemoMode?'No AI (demo)':(_m?_m.label:'Llama 3.1 8B')+'\u2713';document.getElementById('user-avatar').textContent=isDemoMode?'D':'G';loadKB();checkWarn();updateChecklist();}
-function showErr(m){const e=document.getElementById('auth-err');e.textContent=m;e.style.display='block';}
-function showPanel(n){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));document.getElementById('panel-'+n).classList.add('active');document.getElementById('nav-'+n).classList.add('active');if(n==='settings')loadSettingsUI();}
-
-// KB
-const KB_KEY='sai_kb_v3';
-function loadKB(){const s=LS.get(KB_KEY);knowledgeItems=s?JSON.parse(s):[];renderKB();}
-function saveKB(){LS.set(KB_KEY,JSON.stringify(knowledgeItems));}
-
-function showUploadForm(type){
-  const c=document.getElementById('upload-form-container');
-  let h='<div class="upload-form">';
-  if(type==='text'){
-    h+='<h3>\ud83d\udcdd Paste Text / FAQ</h3><input class="kb-input" id="kb-title" placeholder="Title (e.g. Refund Policy)"/><textarea class="kb-input" id="kb-text" placeholder="Paste your FAQ, policy, product info\u2026"></textarea><button class="btn-add" onclick="addTextItem()">Add to Knowledge Base</button>';
-  }else if(type==='url'){
-    h+='<h3>\ud83c\udf10 Fetch Website Content</h3><p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Enter a public URL \u2014 the app will automatically fetch and read its text content.</p><input class="kb-input" id="kb-url" placeholder="https://stringbio.com/about"/><div class="fetch-status" id="fetch-status"></div><button class="btn-add" onclick="fetchAndAddUrl()" id="btn-fetch-url">\ud83c\udf10 Fetch &amp; Read Website</button>';
-  }else if(type==='file'){
-    h+='<h3>\ud83d\udcc4 Upload Document</h3><div class="file-drop-zone" id="drop-zone"><input type="file" id="file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.csv,.rtf" onchange="handleFileSelect(event)"/><div class="drop-icon">\ud83d\udcc2</div><div class="drop-title">Click to browse or drag &amp; drop</div><div class="drop-sub">Supported formats:</div><div class="file-badges"><span class="file-badge">PDF</span><span class="file-badge">Word .docx</span><span class="file-badge">PowerPoint .pptx</span><span class="file-badge">TXT</span><span class="file-badge">CSV</span><span class="file-badge">Markdown</span></div></div><div class="progress-bar-wrap" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div><div class="extract-status" id="extract-status"></div>';
-  }else if(type==='youtube'){
-    h+='<h3>\u25b6\ufe0f YouTube Video</h3><input class="kb-input" id="kb-yt-url" placeholder="https://youtube.com/watch?v=\u2026"/><textarea class="kb-input" id="kb-yt-desc" placeholder="Describe what this video covers \u2014 the AI will use this as context"></textarea><button class="btn-add" onclick="addYoutubeItem()">Add Video</button>';
+// ═══════════════════════════════════════════════
+// PROVIDERS & MODELS CONFIG
+// ═══════════════════════════════════════════════
+const PROVIDERS = {
+  groq: {
+    name: 'Groq',
+    url: 'https://api.groq.com/openai/v1/chat/completions',
+    keyPrefix: 'gsk_',
+    models: [
+      {id:'llama-3.1-8b-instant',   label:'Llama 3.1 8B Instant', tpm:'30,000 TPM \u2014 recommended'},
+      {id:'llama3-8b-8192',         label:'Llama 3 8B',           tpm:'30,000 TPM'},
+      {id:'llama-3.3-70b-versatile',label:'Llama 3.3 70B',        tpm:'12,000 TPM \u2014 slow limit'},
+      {id:'gemma2-9b-it',           label:'Gemma 2 9B',           tpm:'15,000 TPM'},
+    ]
+  },
+  cerebras: {
+    name: 'Cerebras',
+    url: 'https://api.cerebras.ai/v1/chat/completions',
+    keyPrefix: 'csk-',
+    models: [
+      {id:'llama-3.1-8b',    label:'Llama 3.1 8B',  tpm:'60,000 TPM \u2014 best free limit'},
+      {id:'llama-3.3-70b',   label:'Llama 3.3 70B', tpm:'30,000 TPM'},
+    ]
   }
-  c.innerHTML=h+'</div>';c.scrollIntoView({behavior:'smooth',block:'nearest'});
-  if(type==='file'){const zone=document.getElementById('drop-zone');zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over');});zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag-over');handleFileSelect({target:{files:e.dataTransfer.files}});});}
+};
+
+const CORS_PROXIES = [
+  u=>`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+  u=>`https://corsproxy.io/?${encodeURIComponent(u)}`
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let isDemoMode = false;
+let chatHistory = [];
+let knowledgeItems = [];
+let chatMode = 'smart'; // smart | full | creative
+let currentKeyIndex = 0;
+
+const LS = { get: k=>localStorage.getItem(k), set:(k,v)=>localStorage.setItem(k,v) };
+
+const getProvider  = () => LS.get('sai_provider') || 'groq';
+const getModel     = () => LS.get('sai_model') || 'llama-3.1-8b-instant';
+const getBotName   = () => LS.get('sai_bot_name') || 'SupportAI';
+const getTopK      = () => parseInt(LS.get('sai_top_k') || '8');
+const getChunkSize = () => parseInt(LS.get('sai_chunk_size') || '800');
+
+function getKeys() {
+  const raw = LS.get('sai_keys');
+  if (raw) return JSON.parse(raw);
+  const old = LS.get('sai_groq_key');
+  return old ? [old] : [];
+}
+function getProviderConfig() { return PROVIDERS[getProvider()] || PROVIDERS.groq; }
+
+function getNextKey() {
+  const keys = getKeys().filter(k=>k&&k.trim());
+  if (!keys.length) return null;
+  const key = keys[currentKeyIndex % keys.length];
+  return key;
 }
 
-function addTextItem(){const t=document.getElementById('kb-title').value.trim(),ct=document.getElementById('kb-text').value.trim();if(!t||!ct){toast('Please add a title and content.','error');return;}addKBItem({type:'text',title:t,content:ct,icon:'\ud83d\udcdd'});document.getElementById('upload-form-container').innerHTML='';}
+if (typeof pdfjsLib !== 'undefined')
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-async function fetchAndAddUrl(){
+// ═══════════════════════════════════════════════
+// RAG ENGINE
+// ═══════════════════════════════════════════════
+function chunkText(text, chunkSize, overlap=120) {
+  // Split on paragraph boundaries first
+  const paras = text.split(/\n{2,}/).filter(p=>p.trim().length>20);
+  const chunks = [];
+  let current = '';
+  for (const para of paras) {
+    if ((current + para).length > chunkSize && current.length > 0) {
+      chunks.push(current.trim());
+      // Keep overlap
+      const words = current.split(' ');
+      current = words.slice(-Math.floor(overlap/6)).join(' ') + ' ' + para;
+    } else {
+      current += (current ? '\n\n' : '') + para;
+    }
+  }
+  if (current.trim().length > 30) chunks.push(current.trim());
+  // If no paragraph breaks, just window
+  if (chunks.length === 0) {
+    for (let i=0; i < text.length; i += chunkSize-overlap) {
+      chunks.push(text.slice(i, i+chunkSize));
+      if (i+chunkSize >= text.length) break;
+    }
+  }
+  return chunks;
+}
+
+function scoreChunk(chunk, query) {
+  const qWords = query.toLowerCase().split(/\W+/).filter(w=>w.length>2);
+  const cLow = chunk.toLowerCase();
+  const qLow = query.toLowerCase();
+  let score = 0;
+  // Exact phrase match (high bonus)
+  if (cLow.includes(qLow)) score += 30;
+  // Word matches
+  for (const w of qWords) {
+    const re = new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '\\b','gi');
+    const hits = (cLow.match(re)||[]).length;
+    score += hits * 3;
+    // Partial match
+    if (cLow.includes(w)) score += 1;
+  }
+  return score;
+}
+
+function retrieveChunks(query, topK) {
+  const chunkSize = getChunkSize();
+  const allChunks = [];
+  for (const item of knowledgeItems) {
+    const chunks = chunkText(item.content, chunkSize);
+    for (let i=0; i<chunks.length; i++) {
+      allChunks.push({
+        text: chunks[i],
+        source: item.title,
+        type: item.type,
+        score: scoreChunk(chunks[i], query)
+      });
+    }
+  }
+  // Sort by score, deduplicate, take topK
+  const sorted = allChunks.sort((a,b)=>b.score-a.score);
+  const seen = new Set();
+  const result = [];
+  for (const c of sorted) {
+    const key = c.text.slice(0,80);
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(c);
+    }
+    if (result.length >= topK) break;
+  }
+  // If no matches at all, take first N chunks
+  if (result.every(c=>c.score===0) && allChunks.length > 0) {
+    return allChunks.slice(0, topK);
+  }
+  return result;
+}
+
+function buildSmartContext(query) {
+  if (!knowledgeItems.length) return 'No documents uploaded yet.';
+  const topK = getTopK();
+  const chunks = retrieveChunks(query, topK);
+  if (!chunks.length) return 'No relevant content found.';
+  const sources = [...new Set(chunks.map(c=>c.source))];
+  let ctx = chunks.map((c,i)=>`[Excerpt ${i+1} from: ${c.source}]\n${c.text}`).join('\n\n---\n\n');
+  return ctx;
+}
+
+function buildFullContext() {
+  if (!knowledgeItems.length) return 'No documents uploaded yet.';
+  // Send all content, hard cap at 20000 chars
+  const MAX = 20000;
+  let out = '', budget = MAX;
+  for (const item of knowledgeItems) {
+    const hdr = `[Document: ${item.title}]\n`;
+    const avail = Math.max(0, budget - hdr.length);
+    if (avail < 100) break;
+    const snip = item.content.slice(0, avail);
+    out += (out ? '\n\n===\n\n' : '') + hdr + snip;
+    budget -= hdr.length + snip.length;
+    if (budget <= 0) break;
+  }
+  return out;
+}
+
+// ═══════════════════════════════════════════════
+// SYSTEM PROMPT — INTELLIGENT
+// ═══════════════════════════════════════════════
+function buildSystemPrompt(context, mode) {
+  const botName = getBotName();
+  const customInstructions = LS.get('sai_bot_sys') || '';
+  const orgInstructions = customInstructions
+    ? customInstructions
+    : 'You are an intelligent AI assistant that deeply analyzes and interprets documents.';
+
+  const modeInstructions = mode === 'creative'
+    ? 'Be creative, make connections, generate hypotheses, and think beyond what is explicitly stated.'
+    : mode === 'full'
+    ? 'Use all the provided document content to give a comprehensive answer.'
+    : 'Use the retrieved document excerpts to give a precise, well-reasoned answer.';
+
+  return `${orgInstructions}
+
+Your name is ${botName}.
+
+KNOWLEDGE BASE CONTENT:
+${context}
+
+YOUR CAPABILITIES & BEHAVIOR:
+- Deeply analyze and interpret the document content, don't just quote it
+- Make connections between different parts of the documents
+- Provide insights, summaries, comparisons, and explanations
+- If asked about something in the documents, be specific with data and details
+- If the answer spans multiple documents, synthesize information across them
+- If information is not in the documents, say so clearly — but first search thoroughly
+- Always be helpful, detailed, and insightful
+- Use clear formatting: bullet points, numbered lists, bold headers where appropriate
+- When you find relevant information, quote or paraphrase it specifically
+- ${modeInstructions}
+- Reply in the same language as the user
+
+IMPORTANT: Do NOT give generic "I don't have information" responses unless you have truly checked all the provided content. The documents may contain the answer even if the exact keyword isn't there — reason about it.`;
+}
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+let selectedProvider = 'groq';
+
+function selectProvider(p, btn) {
+  selectedProvider = p;
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const info = document.getElementById('provider-info');
+  const lbl = document.getElementById('key-label');
+  const inp = document.getElementById('auth-api-key');
+  if (p === 'groq') {
+    info.innerHTML = '<strong>Groq Free Tier</strong> &mdash; 30,000 TPM with Llama 3.1 8B. Get key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a>. No credit card needed.';
+    lbl.textContent = 'Groq API Key';
+    inp.placeholder = 'gsk_...';
+  } else {
+    info.innerHTML = '<strong>Cerebras Free Tier</strong> &mdash; 60,000 TPM (2x more!). Get key at <a href="https://cloud.cerebras.ai" target="_blank">cloud.cerebras.ai</a>. No credit card needed.';
+    lbl.textContent = 'Cerebras API Key';
+    inp.placeholder = 'csk-...';
+  }
+}
+
+function handleKeyLogin() {
+  const val = document.getElementById('auth-api-key').value.trim();
+  const btn = document.getElementById('login-btn');
+  if (!val) { showErr('Please enter an API key.'); return; }
+  LS.set('sai_provider', selectedProvider);
+  LS.set('sai_keys', JSON.stringify([val]));
+  // Set default model for provider
+  const defModel = PROVIDERS[selectedProvider].models[0].id;
+  if (!LS.get('sai_model') || !PROVIDERS[selectedProvider].models.find(m=>m.id===getModel())) {
+    LS.set('sai_model', defModel);
+  }
+  btn.textContent = 'Connecting\u2026'; btn.disabled = true;
+  testKey(val).then(ok => {
+    btn.textContent = 'Connect & Start \u2192'; btn.disabled = false;
+    if (ok) { isDemoMode = false; onLogin(); }
+    else showErr('Key invalid or no quota. Double-check it and try again.');
+  });
+}
+
+async function testKey(key) {
+  const cfg = getProviderConfig();
+  try {
+    const r = await fetch(cfg.url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
+      body: JSON.stringify({model: PROVIDERS[getProvider()].models[0].id, messages:[{role:'user',content:'Hi'}], max_tokens:5})
+    });
+    const d = await r.json();
+    return !!(d.choices && d.choices.length);
+  } catch { return false; }
+}
+
+function enterDemoMode() { isDemoMode = true; onLogin(); }
+
+function handleLogout() {
+  isDemoMode = false; chatHistory = [];
+  document.getElementById('app-screen').classList.remove('active');
+  document.getElementById('auth-screen').classList.add('active');
+  resetChat();
+}
+
+function onLogin() {
+  document.getElementById('auth-screen').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+  const prov = getProviderConfig();
+  const model = PROVIDERS[getProvider()].models.find(m=>m.id===getModel()) || PROVIDERS[getProvider()].models[0];
+  document.getElementById('user-name-display').textContent = isDemoMode ? 'Demo Mode' : prov.name + ' User';
+  document.getElementById('user-badge').textContent = isDemoMode ? 'No AI' : model.label;
+  document.getElementById('user-avatar').textContent = isDemoMode ? 'D' : prov.name[0];
+  document.getElementById('model-chip-display').textContent = '\u26a1 ' + (isDemoMode ? 'Demo' : model.label);
+  loadKB(); checkWarn(); updateChecklist();
+}
+
+function showErr(m) { const e=document.getElementById('auth-err'); e.textContent=m; e.style.display='block'; }
+
+// ═══════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════
+function showPanel(n) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  document.getElementById('nav-'+n).classList.add('active');
+  if (n==='settings') loadSettingsUI();
+}
+
+// ═══════════════════════════════════════════════
+// KB
+// ═══════════════════════════════════════════════
+const KB_KEY = 'sai_kb_v4';
+function loadKB() { const s=LS.get(KB_KEY); knowledgeItems=s?JSON.parse(s):[]; renderKB(); }
+function saveKB() { LS.set(KB_KEY, JSON.stringify(knowledgeItems)); }
+
+function showUploadForm(type) {
+  const c = document.getElementById('upload-form-container');
+  let h = '<div class="upload-form">';
+  if (type==='text') {
+    h += '<h3>&#128221; Add Text Content</h3><input class="kb-input" id="kb-title" placeholder="Title (e.g. Company Overview, Product FAQ)"/><textarea class="kb-input" id="kb-text" placeholder="Paste any text \u2014 FAQs, policies, descriptions, research notes\u2026"></textarea><button class="btn-add" onclick="addTextItem()">Add to Knowledge Base</button>';
+  } else if (type==='url') {
+    h += '<h3>&#127760; Fetch Website</h3><p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">Enter a public URL to fetch and read its text content automatically.</p><input class="kb-input" id="kb-url" placeholder="https://example.com/about"/><div class="fetch-status" id="fetch-status"></div><button class="btn-add" onclick="fetchAndAddUrl()" id="btn-fetch-url">&#127760; Fetch &amp; Read</button>';
+  } else if (type==='file') {
+    h += '<h3>&#128196; Upload Document</h3><div class="file-drop-zone" id="drop-zone"><input type="file" id="file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.csv,.rtf" multiple onchange="handleFileSelect(event)"/><div class="drop-icon">&#128202;</div><div class="drop-title">Click to browse or drag &amp; drop</div><div class="drop-sub">Upload multiple files at once</div><div class="file-badges"><span class="file-badge">PDF</span><span class="file-badge">Word</span><span class="file-badge">PowerPoint</span><span class="file-badge">TXT</span><span class="file-badge">CSV</span><span class="file-badge">MD</span></div></div><div class="progress-bar-wrap" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div><div class="extract-status" id="extract-status"></div>';
+  } else if (type==='youtube') {
+    h += '<h3>&#9654;&#65039; YouTube Video</h3><input class="kb-input" id="kb-yt-url" placeholder="https://youtube.com/watch?v=\u2026"/><textarea class="kb-input" id="kb-yt-desc" placeholder="Describe what this video covers in detail \u2014 topics, key points, data mentioned, etc."></textarea><button class="btn-add" onclick="addYoutubeItem()">Add Video</button>';
+  }
+  c.innerHTML = h + '</div>';
+  c.scrollIntoView({behavior:'smooth', block:'nearest'});
+  if (type==='file') {
+    const zone = document.getElementById('drop-zone');
+    zone.addEventListener('dragover', e=>{e.preventDefault(); zone.classList.add('drag-over');});
+    zone.addEventListener('dragleave', ()=>zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e=>{e.preventDefault(); zone.classList.remove('drag-over'); handleFileSelect({target:{files:e.dataTransfer.files}});});
+  }
+}
+
+function addTextItem() {
+  const t=document.getElementById('kb-title').value.trim(), c=document.getElementById('kb-text').value.trim();
+  if(!t||!c){toast('Please add a title and content.','error');return;}
+  addKBItem({type:'TEXT',title:t,content:c,icon:'\ud83d\udcdd'});
+  document.getElementById('upload-form-container').innerHTML='';
+}
+
+async function fetchAndAddUrl() {
   const url=document.getElementById('kb-url').value.trim();
   if(!url||!url.startsWith('http')){toast('Enter a valid URL.','error');return;}
-  const st=document.getElementById('fetch-status'),btn=document.getElementById('btn-fetch-url');
-  st.className='fetch-status loading';st.style.display='block';st.textContent='\u23f3 Fetching website content\u2026';btn.disabled=true;
+  const st=document.getElementById('fetch-status'), btn=document.getElementById('btn-fetch-url');
+  st.className='fetch-status loading'; st.style.display='block'; st.textContent='\u23f3 Fetching page content\u2026'; btn.disabled=true;
   let text=null;
-  for(let i=0;i<PROXIES.length;i++){
+  for(let i=0;i<CORS_PROXIES.length;i++){
     try{
-      const res=await fetch(PROXIES[i](url),{signal:AbortSignal.timeout(12000)});
+      const res=await fetch(CORS_PROXIES[i](url),{signal:AbortSignal.timeout(12000)});
       if(!res.ok)continue;
       let html='';
       try{const d=await res.json();html=d.contents||'';}catch{html=await res.text();}
@@ -374,132 +734,372 @@ async function fetchAndAddUrl(){
     }catch(e){continue;}
   }
   btn.disabled=false;
-  if(!text||text.length<50){st.className='fetch-status err';st.textContent='\u274c Could not fetch this URL. The site may block scrapers. Try pasting the text manually instead.';return;}
-  const trunc=text.slice(0,12000);
+  if(!text||text.length<50){st.className='fetch-status err';st.textContent='\u274c Could not fetch this URL. The site may block scrapers. Try pasting the text manually.';return;}
+  const trunc=text.slice(0,20000);
   const title=url.replace(/https?:\/\/(www\.)?/,'').split('/')[0];
-  st.className='fetch-status ok';st.textContent=`\u2705 Successfully read ${trunc.length.toLocaleString()} characters from the website!`;
+  st.className='fetch-status ok';
+  st.textContent=`\u2705 Read ${trunc.length.toLocaleString()} chars from ${title}!`;
   setTimeout(()=>{addKBItem({type:'URL',title:title,content:trunc,icon:'\ud83c\udf10'});document.getElementById('upload-form-container').innerHTML='';},800);
 }
 
-function extractHTML(html){const d=document.createElement('div');d.innerHTML=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<nav[\s\S]*?<\/nav>/gi,'').replace(/<footer[\s\S]*?<\/footer>/gi,'').replace(/<header[\s\S]*?<\/header>/gi,'').replace(/<!--[\s\S]*?-->/g,'');return d.textContent.replace(/\s+/g,' ').trim();}
-
-async function handleFileSelect(ev){
-  const file=ev.target.files[0];if(!file)return;
-  const ext=file.name.split('.').pop().toLowerCase();
-  if(!['pdf','docx','doc','pptx','ppt','txt','md','csv','rtf'].includes(ext)){toast('Unsupported format: .'+ext,'error');return;}
-  showProg(0,'Reading '+file.name+'\u2026');
-  try{
-    let text='';
-    if(ext==='pdf')text=await doPDF(file);
-    else if(ext==='docx'||ext==='doc')text=await doDOCX(file);
-    else if(ext==='pptx'||ext==='ppt')text=await doPPTX(file);
-    else text=await doText(file);
-    showProg(100,'');
-    if(!text||text.trim().length<20)throw new Error('No readable text found.');
-    const trunc=text.trim().slice(0,15000);
-    const icons={pdf:'\ud83d\udcd5',docx:'\ud83d\udcd8',doc:'\ud83d\udcd8',pptx:'\ud83d\udcca',ppt:'\ud83d\udcca',txt:'\ud83d\udcc4',md:'\ud83d\udcdd',csv:'\ud83d\udccb',rtf:'\ud83d\udcc4'};
-    setTimeout(()=>{addKBItem({type:ext.toUpperCase(),title:file.name,content:trunc,icon:icons[ext]||'\ud83d\udcc4'});document.getElementById('upload-form-container').innerHTML='';toast(file.name+' extracted & added \u2713','success');},400);
-  }catch(err){hideProg();toast('Error: '+err.message,'error');console.error(err);}
+function extractHTML(html){
+  const d=document.createElement('div');
+  d.innerHTML=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<nav[\s\S]*?<\/nav>/gi,'').replace(/<footer[\s\S]*?<\/footer>/gi,'').replace(/<header[\s\S]*?<\/header>/gi,'').replace(/<!--[\s\S]*?-->/g,'');
+  return d.textContent.replace(/\s+/g,' ').trim();
 }
+
+async function handleFileSelect(ev) {
+  const files = Array.from(ev.target.files || []);
+  if (!files.length) return;
+  for (let fi=0; fi<files.length; fi++) {
+    const file = files[fi];
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!['pdf','docx','doc','pptx','ppt','txt','md','csv','rtf'].includes(ext)){
+      toast('Skipped unsupported: '+file.name,'error'); continue;
+    }
+    showProg(Math.round(fi/files.length*100), `Reading ${file.name} (${fi+1}/${files.length})\u2026`);
+    try {
+      let text='';
+      if(ext==='pdf')text=await doPDF(file);
+      else if(ext==='docx'||ext==='doc')text=await doDOCX(file);
+      else if(ext==='pptx'||ext==='ppt')text=await doPPTX(file);
+      else text=await doText(file);
+      if(!text||text.trim().length<20){toast('No text found in '+file.name,'error');continue;}
+      const icons={pdf:'\ud83d\udcd5',docx:'\ud83d\udcd8',doc:'\ud83d\udcd8',pptx:'\ud83d\udcca',ppt:'\ud83d\udcca',txt:'\ud83d\udcc4',md:'\ud83d\udcdd',csv:'\ud83d\udccb',rtf:'\ud83d\udcc4'};
+      addKBItem({type:ext.toUpperCase(),title:file.name,content:text.trim(),icon:icons[ext]||'\ud83d\udcc4'});
+      toast(file.name+' added \u2713','success');
+    } catch(err){toast('Error reading '+file.name+': '+err.message,'error');console.error(err);}
+  }
+  hideProg();
+  document.getElementById('upload-form-container').innerHTML='';
+}
+
 function showProg(pct,msg){document.getElementById('progress-wrap').style.display='block';document.getElementById('progress-bar').style.width=pct+'%';const s=document.getElementById('extract-status');s.style.display=msg?'block':'none';s.textContent=msg;}
 function hideProg(){document.getElementById('progress-wrap').style.display='none';document.getElementById('extract-status').style.display='none';}
 function doText(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=()=>rej(new Error('Read failed'));r.readAsText(f);});}
 function doAB(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=()=>rej(new Error('Read failed'));r.readAsArrayBuffer(f);});}
-async function doPDF(f){showProg(10,'Parsing PDF\u2026');const ab=await doAB(f);const pdf=await pdfjsLib.getDocument({data:ab}).promise;let t='';for(let i=1;i<=pdf.numPages;i++){showProg(10+Math.round(i/pdf.numPages*85),'Page '+i+' of '+pdf.numPages);const pg=await pdf.getPage(i);const ct=await pg.getTextContent();t+=ct.items.map(s=>s.str).join(' ')+'\n';}return t;}
-async function doDOCX(f){showProg(20,'Parsing Word doc\u2026');const ab=await doAB(f);const r=await mammoth.extractRawText({arrayBuffer:ab});return r.value;}
-async function doPPTX(f){showProg(10,'Reading PowerPoint\u2026');const ab=await doAB(f);const zip=await JSZip.loadAsync(ab);let t='';const slides=Object.keys(zip.files).filter(n=>n.match(/^ppt\/slides\/slide\d+\.xml$/)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]));for(let i=0;i<slides.length;i++){showProg(10+Math.round(i/slides.length*85),'Slide '+(i+1)+' of '+slides.length);const xml=await zip.files[slides[i]].async('text');const s=xml.replace(/<a:t>([^<]*)<\/a:t>/g,'$1 ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if(s)t+='[Slide '+(i+1)+'] '+s+'\n';}return t;}
+async function doPDF(f){const ab=await doAB(f);const pdf=await pdfjsLib.getDocument({data:ab}).promise;let t='';for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const ct=await pg.getTextContent();t+=ct.items.map(s=>s.str).join(' ')+'\n';}return t;}
+async function doDOCX(f){const ab=await doAB(f);const r=await mammoth.extractRawText({arrayBuffer:ab});return r.value;}
+async function doPPTX(f){const ab=await doAB(f);const zip=await JSZip.loadAsync(ab);let t='';const slides=Object.keys(zip.files).filter(n=>n.match(/^ppt\/slides\/slide\d+\.xml$/)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]));for(let i=0;i<slides.length;i++){const xml=await zip.files[slides[i]].async('text');const s=xml.replace(/<a:t>([^<]*)<\/a:t>/g,'$1 ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if(s)t+='[Slide '+(i+1)+'] '+s+'\n';}return t;}
+function addYoutubeItem(){const u=document.getElementById('kb-yt-url').value.trim(),d=document.getElementById('kb-yt-desc').value.trim();if(!u||!d){toast('Enter URL and description.','error');return;}addKBItem({type:'YouTube',title:'Video: '+u.split('v=')[1]||u,content:'YouTube video description:\n'+d,icon:'\u25b6\ufe0f'});document.getElementById('upload-form-container').innerHTML='';}
 
-function addYoutubeItem(){const u=document.getElementById('kb-yt-url').value.trim(),d=document.getElementById('kb-yt-desc').value.trim();if(!u||!d){toast('Enter URL and description.','error');return;}addKBItem({type:'YouTube',title:u,content:'YouTube video: '+d,icon:'\u25b6\ufe0f'});document.getElementById('upload-form-container').innerHTML='';}
-function addKBItem(item){item.id=Date.now().toString();item.addedAt=new Date().toLocaleDateString();knowledgeItems.unshift(item);saveKB();renderKB();toast('Added to knowledge base \u2713','success');updateChecklist();}
-function deleteKBItem(id){knowledgeItems=knowledgeItems.filter(i=>i.id!==id);saveKB();renderKB();toast('Removed','success');updateChecklist();}
-function renderKB(){document.getElementById('kb-count').textContent=knowledgeItems.length;const list=document.getElementById('kb-list');if(!knowledgeItems.length){list.innerHTML='<div class="empty-state"><div class="empty-icon">\ud83d\udcad</div><p>No items yet. Add your first one above.</p></div>';return;}list.innerHTML=knowledgeItems.map(i=>`<div class="kb-item"><div class="kb-item-icon">${i.icon}</div><div class="kb-item-body"><div class="kb-item-title">${esc(i.title)}</div><div class="kb-item-meta">${i.type} &middot; ${i.addedAt} &middot; ${i.content.length.toLocaleString()} chars extracted</div></div><button class="kb-item-delete" onclick="deleteKBItem('${i.id}')">\ud83d\uddd1</button></div>`).join('');}
-// Smart context builder - caps chars to stay under TPM
-const CTX_LIMIT=9000;
-function buildCtx(){
-  if(!knowledgeItems.length)return'No knowledge base content added yet.';
-  let out='',budget=CTX_LIMIT;
-  for(let n=0;n<knowledgeItems.length;n++){
-    const i=knowledgeItems[n];
-    const hdr=`[Source ${n+1}: ${i.title}]\n`;
-    const avail=Math.max(0,budget-hdr.length-20);
-    if(avail<50)break;
-    const snip=i.content.slice(0,avail);
-    out+=(out?'\n\n---\n\n':'')+hdr+snip+(snip.length<i.content.length?' [truncated]':'');
-    budget-=hdr.length+snip.length;
-    if(budget<=0)break;
-  }
-  return out||'No knowledge base content added yet.';
+function addKBItem(item) {
+  item.id = Date.now().toString() + Math.random().toString(36).slice(2);
+  item.addedAt = new Date().toLocaleDateString();
+  knowledgeItems.unshift(item);
+  saveKB(); renderKB(); updateChecklist();
+}
+function deleteKBItem(id) {
+  knowledgeItems = knowledgeItems.filter(i=>i.id!==id);
+  saveKB(); renderKB(); updateChecklist();
 }
 
+function totalChunks() {
+  const cs = getChunkSize();
+  return knowledgeItems.reduce((acc,i)=>{
+    return acc + chunkText(i.content, cs).length;
+  }, 0);
+}
+
+function renderKB() {
+  const total = knowledgeItems.reduce((a,i)=>a+i.content.length,0);
+  document.getElementById('kb-count').textContent = knowledgeItems.length;
+  document.getElementById('stat-docs').textContent = knowledgeItems.length;
+  document.getElementById('stat-chunks').textContent = knowledgeItems.length ? totalChunks() : 0;
+  document.getElementById('stat-chars').textContent = total > 1000 ? (total/1000).toFixed(1)+'K' : total;
+  const list = document.getElementById('kb-list');
+  if (!knowledgeItems.length) {
+    list.innerHTML='<div class="empty-state"><div class="empty-icon">\ud83d\udcad</div><p>No documents yet. Upload PDFs, paste text, or add a website URL above.</p></div>';
+    return;
+  }
+  list.innerHTML = knowledgeItems.map(i=>`
+    <div class="kb-item">
+      <div class="kb-item-icon">${i.icon}</div>
+      <div class="kb-item-body">
+        <div class="kb-item-title">${esc(i.title)}</div>
+        <div class="kb-item-meta">${i.type} &middot; ${i.addedAt} &middot; ${i.content.length.toLocaleString()} chars</div>
+        <div class="kb-item-preview">${esc(i.content.slice(0,200))}&hellip;</div>
+      </div>
+      <button class="kb-item-delete" onclick="event.stopPropagation();deleteKBItem('${i.id}')">\ud83d\uddd1</button>
+    </div>`).join('');
+  // Update toolbar
+  document.getElementById('chat-toolbar').style.display = knowledgeItems.length ? 'flex' : 'none';
+}
+
+// ═══════════════════════════════════════════════
 // CHAT
-function checkWarn(){const w=document.getElementById('api-warn');if(w)w.style.display=(isDemoMode||!getKey())?'block':'none';}
+// ═══════════════════════════════════════════════
+function setMode(m, btn) {
+  chatMode = m;
+  document.querySelectorAll('.tool-chip').forEach(c=>{
+    if(c.id && c.id.startsWith('mode-')) c.classList.remove('active');
+  });
+  btn.classList.add('active');
+  toast('Mode: ' + (m==='smart'?'Smart RAG':m==='full'?'Full Context':'Creative'),'info');
+}
+
+function clearChat() {
+  chatHistory = [];
+  resetChat();
+  toast('Chat cleared','success');
+}
+
+function resetChat() {
+  document.getElementById('chat-messages').innerHTML = `
+    <div class="chat-welcome" id="chat-welcome">
+      <div class="welcome-icon">&#129504;</div>
+      <div class="welcome-title">Ready to answer from your docs</div>
+      <div class="welcome-sub">Ask anything &mdash; I'll analyze and interpret your uploaded content intelligently.</div>
+      <div class="faq-chips">
+        <div class="faq-chip" onclick="sendFaq(this)">Summarize everything I uploaded</div>
+        <div class="faq-chip" onclick="sendFaq(this)">What are the key topics?</div>
+        <div class="faq-chip" onclick="sendFaq(this)">Give me insights from the documents</div>
+        <div class="faq-chip" onclick="sendFaq(this)">What products or services are mentioned?</div>
+      </div>
+    </div>`;
+}
+
+function checkWarn(){const w=document.getElementById('api-warn');if(w)w.style.display=(isDemoMode||!getKeys().length)?'block':'none';}
 function sendFaq(el){document.getElementById('chat-input').value=el.textContent;sendMessage();}
 function handleChatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
-function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
-async function sendMessage(){
-  const inp=document.getElementById('chat-input'),text=inp.value.trim();if(!text)return;
-  const apiKey=getKey();if(!apiKey||isDemoMode){showPanel('settings');toast('Add your free Groq API key in Settings.','error');return;}
-  const w=document.getElementById('chat-welcome');if(w)w.style.display='none';
-  appendMsg('user',text);chatHistory.push({role:'user',content:text});inp.value='';inp.style.height='auto';document.getElementById('send-btn').disabled=true;
-  const tid='t'+Date.now();appendTyping(tid);
-  try{
-    const sys=`${getBotSys()}\n\nYou are ${getBotName()}, an AI customer support assistant.\n\nKNOWLEDGE BASE:\n${buildCtx()}\n\nRULES:\n1. Answer ONLY from the knowledge base above.\n2. If not found, say: "I don't have specific information about that. Please contact our support team directly."\n3. Be concise and friendly. Use bullet points for lists.\n4. Reply in the same language the user uses.`;
-    const msgs=[{role:'system',content:sys},...chatHistory.slice(-6)];
-    const res=await fetch(GROQ_API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},body:JSON.stringify({model:getModel(),messages:msgs,max_tokens:800,temperature:0.4})});
-    const data=await res.json();removeTyping(tid);
-    if(data.error){
-      if(data.error.message&&data.error.message.includes('rate_limit')||data.error.message&&data.error.message.includes('Rate limit')){
-        const m=data.error.message.match(/try again in ([\d.]+)s/);const w=m?Math.ceil(parseFloat(m[1])):30;
-        appendMsg('bot','\u23f1\ufe0f Rate limit hit! Wait '+w+' seconds, then try again. Or go to \u2699\ufe0f Settings and switch to a higher-TPM model like Llama 3.1 8B Instant (30,000 TPM).');
-      }else{appendMsg('bot','\u26a0\ufe0f API Error: '+data.error.message);}
-      return;}
-    const reply=data.choices?.[0]?.message?.content||'Sorry, no response generated.';
-    appendMsg('bot',reply);chatHistory.push({role:'assistant',content:reply});
-  }catch(err){removeTyping(tid);appendMsg('bot','\u26a0\ufe0f Connection error. Check your API key and internet.');console.error(err);}
-  finally{document.getElementById('send-btn').disabled=false;}
-}
-function appendMsg(role,text){const c=document.getElementById('chat-messages'),isBot=role==='bot';const d=document.createElement('div');d.className='message '+role;d.innerHTML=`<div class="msg-avatar">${isBot?'\u26a1':'\ud83d\udc64'}</div><div class="msg-bubble">${isBot?fmtMd(text):esc(text)}</div>`;c.appendChild(d);c.scrollTop=c.scrollHeight;}
-function appendTyping(id){const c=document.getElementById('chat-messages'),d=document.createElement('div');d.className='message bot';d.id=id;d.innerHTML='<div class="msg-avatar">\u26a1</div><div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>';c.appendChild(d);c.scrollTop=c.scrollHeight;}
-function removeTyping(id){const e=document.getElementById(id);if(e)e.remove();}
-function fmtMd(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/^#{1,3} (.*)/gm,'<strong>$1</strong>').replace(/^[-*] (.*)/gm,'<li>$1</li>').replace(/(<li>.*<\/li>)/gs,'<ul>$1</ul>').replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');}
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,140)+'px';}
 
+async function sendMessage() {
+  const inp = document.getElementById('chat-input'), query = inp.value.trim();
+  if (!query) return;
+  const keys = getKeys().filter(k=>k&&k.trim());
+  if (!keys.length || isDemoMode) { showPanel('settings'); toast('Add your API key in Settings.','error'); return; }
+
+  const welcome = document.getElementById('chat-welcome');
+  if (welcome) welcome.style.display = 'none';
+
+  appendMsg('user', query);
+  chatHistory.push({role:'user', content:query});
+  inp.value=''; inp.style.height='auto';
+  document.getElementById('send-btn').disabled = true;
+
+  const tid = 't'+Date.now();
+  appendTyping(tid);
+
+  // Build context based on mode
+  const context = chatMode === 'full' ? buildFullContext() : buildSmartContext(query);
+  const systemPrompt = buildSystemPrompt(context, chatMode);
+
+  // Retrieve source references for display
+  const usedSources = chatMode === 'full'
+    ? [...new Set(knowledgeItems.map(i=>i.title))]
+    : [...new Set(retrieveChunks(query, getTopK()).map(c=>c.source))];
+
+  const messages = [
+    {role:'system', content:systemPrompt},
+    ...chatHistory.slice(-10)
+  ];
+
+  let lastError = null;
+  let reply = null;
+
+  // Try keys in rotation
+  for (let attempt=0; attempt < keys.length; attempt++) {
+    const keyIdx = (currentKeyIndex + attempt) % keys.length;
+    const key = keys[keyIdx];
+    const cfg = getProviderConfig();
+    try {
+      const res = await fetch(cfg.url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
+        body: JSON.stringify({
+          model: getModel(),
+          messages,
+          max_tokens: 1500,
+          temperature: chatMode==='creative' ? 0.8 : 0.3
+        })
+      });
+      const data = await res.json();
+      if (data.error) {
+        const msg = data.error.message || '';
+        if (msg.includes('rate_limit') || msg.includes('Rate limit')) {
+          currentKeyIndex = (keyIdx + 1) % keys.length;
+          lastError = 'rate_limit';
+          continue; // try next key
+        }
+        lastError = msg;
+        break;
+      }
+      reply = data.choices?.[0]?.message?.content || 'No response generated.';
+      currentKeyIndex = keyIdx;
+      break;
+    } catch(err) {
+      lastError = err.message;
+    }
+  }
+
+  removeTyping(tid);
+
+  if (!reply) {
+    if (lastError === 'rate_limit') {
+      appendMsg('bot', '\u23f1\ufe0f All keys hit rate limit. Please wait 30-60 seconds and try again, or add more keys in \u2699\ufe0f Settings.');
+    } else {
+      appendMsg('bot', '\u26a0\ufe0f Error: ' + lastError);
+    }
+    document.getElementById('send-btn').disabled = false;
+    return;
+  }
+
+  chatHistory.push({role:'assistant', content:reply});
+  appendMsg('bot', reply, usedSources);
+  document.getElementById('send-btn').disabled = false;
+}
+
+function appendMsg(role, text, sources) {
+  const c = document.getElementById('chat-messages'), isBot = role==='bot';
+  const d = document.createElement('div');
+  d.className = 'message ' + role;
+  let sourceHTML = '';
+  if (isBot && sources && sources.length) {
+    sourceHTML = `<div class="msg-source">Sources: ${sources.map(s=>`<span class="src-tag">${esc(s.length>40?s.slice(0,37)+'...':s)}</span>`).join('')}</div>`;
+  }
+  d.innerHTML = `<div class="msg-avatar">${isBot?'\ud83e\udde0':'\ud83d\udc64'}</div><div class="msg-bubble">${isBot?fmtMd(text):esc(text)}${sourceHTML}</div>`;
+  c.appendChild(d); c.scrollTop = c.scrollHeight;
+}
+
+function appendTyping(id){const c=document.getElementById('chat-messages'),d=document.createElement('div');d.className='message bot';d.id=id;d.innerHTML='<div class="msg-avatar">\ud83e\udde0</div><div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>';c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function removeTyping(id){const e=document.getElementById(id);if(e)e.remove();}
+
+function fmtMd(t) {
+  return t
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/^### (.*)/gm,'<h3>$1</h3>')
+    .replace(/^## (.*)/gm,'<h3>$1</h3>')
+    .replace(/^# (.*)/gm,'<h3>$1</h3>')
+    .replace(/^[-*] (.*)/gm,'<li>$1</li>')
+    .replace(/^(\d+)\. (.*)/gm,'<li>$2</li>')
+    .replace(/(<li>.*<\/li>(\s*<li>.*<\/li>)*)/gs, '<ul>$1</ul>')
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/\n/g,'<br>');
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ═══════════════════════════════════════════════
 // SETTINGS
-function loadSettingsUI(){
-  const k=getKey();
-  document.getElementById('groq-key-input').value=k?'\u2022'.repeat(24):'';
-  document.getElementById('key-status').innerHTML=k?'<span class="status-dot green"></span>Key saved':'<span class="status-dot red"></span>Not set';
-  document.getElementById('bot-name-input').value=getBotName();
-  document.getElementById('bot-instructions').value=getBotSys();
-  // Render model selector
-  const cur=getModel();
-  const sel=document.getElementById('model-selector');
-  if(sel){sel.innerHTML=GROQ_MODELS.map(m=>`
-    <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:${m.id===cur?'rgba(249,115,22,.1)':'var(--surface)'};border:1px solid ${m.id===cur?'rgba(249,115,22,.3)':'var(--border)'};border-radius:var(--radius-sm);cursor:pointer;transition:all .2s">
-      <input type="radio" name="model_pick" value="${m.id}" ${m.id===cur?'checked':''} style="margin-top:3px;accent-color:var(--accent)"/>
-      <div>
-        <div style="font-size:13px;font-weight:600;color:${m.id===cur?'var(--accent)':'var(--text)'}">${m.label}${m.id==='llama-3.1-8b-instant'?' &#11088;':''}</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${m.tpm}</div>
+// ═══════════════════════════════════════════════
+function loadSettingsUI() {
+  // Keys
+  const keys = getKeys();
+  renderKeyList(keys);
+  // Models
+  const prov = getProvider();
+  const allModels = [
+    ...PROVIDERS.groq.models.map(m=>({...m, provider:'groq', provLabel:'Groq'})),
+    ...PROVIDERS.cerebras.models.map(m=>({...m, provider:'cerebras', provLabel:'Cerebras'}))
+  ];
+  const curModel = getModel();
+  document.getElementById('model-selector').innerHTML = allModels.map(m=>`
+    <label class="model-option ${m.id===curModel?'selected':''}" onclick="this.classList.toggle('selected',true);document.querySelectorAll('.model-option').forEach(o=>{if(o!==this)o.classList.remove('selected')})">
+      <input type="radio" name="model_pick" value="${m.id}" data-provider="${m.provider}" ${m.id===curModel?'checked':''}/>
+      <div class="model-option-info">
+        <div class="model-option-name">${m.provLabel}: ${m.label}${m.id.includes('8b')&&m.provider==='cerebras'?' \u2b50':''}</div>
+        <div class="model-option-tpm">${m.tpm}</div>
       </div>
-    </label>`).join('');}
+    </label>`).join('');
+  document.getElementById('bot-name-input').value = getBotName();
+  document.getElementById('bot-instructions').value = LS.get('sai_bot_sys') || '';
+  document.getElementById('top-k-slider').value = getTopK();
+  document.getElementById('chunk-count-label').textContent = getTopK();
+  document.getElementById('chunk-size-slider').value = getChunkSize();
+  document.getElementById('chunk-size-label').textContent = getChunkSize();
   updateChecklist();
 }
-function saveModel(){
-  const picked=document.querySelector('input[name=model_pick]:checked');
-  if(!picked){toast('Select a model.','error');return;}
-  LS.set('sai_groq_model',picked.value);
-  const m=GROQ_MODELS.find(x=>x.id===picked.value);
-  document.getElementById('user-badge').textContent=(m?m.label:'Model')+' \u2713';
+
+function renderKeyList(keys) {
+  const el = document.getElementById('key-list');
+  const rows = keys.length ? keys : [''];
+  el.innerHTML = rows.map((k,i)=>`
+    <div class="key-row">
+      <span class="key-row-label">Key ${i+1}</span>
+      <input type="password" value="${k}" placeholder="gsk_... or csk-..."/>
+      <button class="key-del" onclick="this.parentElement.remove()">&times;</button>
+    </div>`).join('');
+}
+
+function addKeyRow() {
+  const el = document.getElementById('key-list');
+  const i = el.children.length + 1;
+  const row = document.createElement('div');
+  row.className = 'key-row';
+  row.innerHTML = `<span class="key-row-label">Key ${i}</span><input type="password" placeholder="gsk_... or csk-..."/><button class="key-del" onclick="this.parentElement.remove()">&times;</button>`;
+  el.appendChild(row);
+}
+
+function saveKeys() {
+  const inputs = document.querySelectorAll('#key-list .key-row input');
+  const keys = Array.from(inputs).map(i=>i.value.trim()).filter(Boolean);
+  if (!keys.length) { toast('Enter at least one API key.','error'); return; }
+  LS.set('sai_keys', JSON.stringify(keys));
+  currentKeyIndex = 0;
+  toast(`${keys.length} key(s) saved \u2713`,'success');
+  document.getElementById('key-status').innerHTML = `<span class="status-dot green"></span>${keys.length} key(s) active`;
+  checkWarn(); updateChecklist();
+}
+
+function saveModel() {
+  const picked = document.querySelector('input[name=model_pick]:checked');
+  if (!picked) { toast('Select a model.','error'); return; }
+  const prov = picked.dataset.provider || 'groq';
+  LS.set('sai_model', picked.value);
+  LS.set('sai_provider', prov);
+  const m = PROVIDERS[prov].models.find(x=>x.id===picked.value);
+  document.getElementById('user-badge').textContent = m ? m.label : picked.value;
+  document.getElementById('model-chip-display').textContent = '\u26a1 ' + (m ? m.label : picked.value);
   toast('Model saved: '+(m?m.label:picked.value)+' \u2713','success');
   loadSettingsUI();
 }
-function saveGroqKey(){const v=document.getElementById('groq-key-input').value.trim();if(!v||v.startsWith('\u2022')){toast('Enter a new API key.','error');return;}if(!v.startsWith('gsk_')){toast('Groq keys start with gsk_...','error');return;}LS.set('sai_groq_key',v);isDemoMode=false;toast('API key saved \u2713','success');document.getElementById('key-status').innerHTML='<span class="status-dot green"></span>Key saved';checkWarn();updateChecklist();document.getElementById('user-badge').textContent='Llama 3.3 70B \u2713';}
-function saveBotSettings(){const n=document.getElementById('bot-name-input').value.trim(),s=document.getElementById('bot-instructions').value.trim();if(n)LS.set('sai_bot_name',n);if(s)LS.set('sai_bot_sys',s);toast('Persona saved \u2713','success');}
-function updateChecklist(){const items=[{l:'Groq API key configured',d:!!getKey()},{l:'Knowledge base has content',d:knowledgeItems.length>0},{l:'Bot persona customized',d:!!LS.get('sai_bot_name')}];const el=document.getElementById('checklist');if(!el)return;el.innerHTML=items.map(i=>`<div class="checklist-item"><span>${i.d?'\u2705':'\u2b1c'}</span><span style="color:${i.d?'var(--text)':'var(--text-muted)'}">${i.l}</span></div>`).join('');}
 
+function saveBotSettings() {
+  const n=document.getElementById('bot-name-input').value.trim();
+  const s=document.getElementById('bot-instructions').value.trim();
+  if(n) LS.set('sai_bot_name', n);
+  if(s) LS.set('sai_bot_sys', s);
+  toast('Persona saved \u2713','success');
+  updateChecklist();
+}
+
+function saveRagSettings() {
+  const k = document.getElementById('top-k-slider').value;
+  const cs = document.getElementById('chunk-size-slider').value;
+  LS.set('sai_top_k', k);
+  LS.set('sai_chunk_size', cs);
+  renderKB(); // update chunk count
+  toast(`RAG: top ${k} chunks, size ${cs} chars \u2713`,'success');
+}
+
+function updateChecklist() {
+  const items = [
+    {l:'API key configured', d:getKeys().length>0},
+    {l:'Knowledge base has content', d:knowledgeItems.length>0},
+    {l:'AI persona customized', d:!!(LS.get('sai_bot_name')||LS.get('sai_bot_sys'))},
+    {l:'Multiple keys for rotation', d:getKeys().length>1},
+  ];
+  const el = document.getElementById('checklist'); if(!el) return;
+  el.innerHTML = items.map(i=>`<div class="checklist-item"><span>${i.d?'\u2705':'\u2b1c'}</span><span style="color:${i.d?'var(--text)':'var(--text-muted)'}">${i.l}</span></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
 let tt;
 function toast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='show '+type;clearTimeout(tt);tt=setTimeout(()=>{t.className='';},3200);}
-(function(){const k=getKey();if(k){isDemoMode=false;onLogin();}})();
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+(function(){
+  const keys = getKeys();
+  if (keys.length) { isDemoMode=false; onLogin(); }
+})();
 </script>
 </body>
 </html>
